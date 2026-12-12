@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JJBA Counter — Συλλογή Manga</title>
+  <title>JJBA Counter — Manga Collection</title>
   
   <meta name="theme-color" content="#0d0d10">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="apple-touch-icon" href="./favicon.png">
   
-  <!-- Clean, Modern Editorial Fonts -->
+  <!-- Clean Editorial Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,15 +23,13 @@
 
   <style>
     :root {
-      --bg-base: #0c0c0f;
-      --surface: rgba(22, 22, 28, 0.78);
-      --surface-solid: #16161c;
-      --surface-hover: rgba(34, 34, 44, 0.9);
+      --bg-base: #0b0b0e;
+      --surface: #141419;
+      --surface-elevated: #1b1b22;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-hover: rgba(255, 255, 255, 0.18);
       
       --accent: #c084fc;
-      --accent-soft: rgba(192, 132, 252, 0.15);
       --star-gold: #f59e0b;
       
       --status-owned: #22c55e;
@@ -56,9 +54,9 @@
       --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body.theme-part3 { --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.15); }
-    body.theme-part5 { --accent: #facc15; --accent-soft: rgba(250, 204, 21, 0.15); }
-    body.theme-part6 { --accent: #f472b6; --accent-soft: rgba(244, 114, 182, 0.15); }
+    body.theme-part3 { --accent: #60a5fa; }
+    body.theme-part5 { --accent: #facc15; }
+    body.theme-part6 { --accent: #f472b6; }
 
     * {
       box-sizing: border-box;
@@ -69,12 +67,6 @@
 
     body {
       background-color: var(--bg-base);
-      background-image: 
-        radial-gradient(circle at 85% 85%, rgba(12, 12, 15, 0.35) 0%, rgba(12, 12, 15, 0.94) 68%),
-        url('./bg.png');
-      background-size: cover;
-      background-position: right bottom;
-      background-attachment: fixed;
       color: var(--text-main);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
@@ -83,11 +75,24 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Smooth Sticky Header */
+    /* Hardware-accelerated static background (Zero scroll lag) */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 85% 85%, rgba(11, 11, 14, 0.4) 0%, rgba(11, 11, 14, 0.95) 68%),
+        url('./bg.png');
+      background-size: cover;
+      background-position: right bottom;
+      transform: translateZ(0);
+      pointer-events: none;
+    }
+
+    /* Header */
     header {
-      background: rgba(12, 12, 15, 0.75);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(11, 11, 14, 0.92);
       border-bottom: 1px solid var(--border-subtle);
       position: sticky;
       top: 0;
@@ -114,11 +119,11 @@
       height: 24px;
       transform: rotate(-14deg);
       fill: var(--star-gold);
-      transition: transform 0.4s var(--ease-smooth);
+      transition: transform 0.35s var(--ease-smooth);
     }
 
     .brand:hover .jojo-star {
-      transform: rotate(0deg) scale(1.08);
+      transform: rotate(0deg) scale(1.06);
     }
 
     .brand-title {
@@ -146,18 +151,13 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: all 0.25s var(--ease-smooth);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
     .btn:hover {
       background: rgba(255, 255, 255, 0.09);
       border-color: var(--border-hover);
       color: var(--text-main);
-      transform: translateY(-1px);
-    }
-
-    .btn:active {
-      transform: translateY(0);
     }
 
     .container {
@@ -176,12 +176,10 @@
 
     .stat-card {
       background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
       padding: 20px 22px;
-      transition: border-color 0.3s var(--ease-smooth);
+      transition: border-color 0.25s ease;
     }
 
     .stat-card:hover {
@@ -229,14 +227,12 @@
       background: var(--accent);
       border-radius: 99px;
       width: 0%;
-      transition: width 0.6s var(--ease-smooth), background-color 0.3s ease;
+      transition: width 0.5s var(--ease-smooth), background-color 0.3s ease;
     }
 
     /* Search & Filter Bar */
     .toolbar {
       background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 12px 14px;
@@ -257,14 +253,14 @@
     .search-wrapper input {
       width: 100%;
       padding: 9px 14px 9px 36px;
-      background: rgba(0, 0, 0, 0.28);
+      background: #0d0d11;
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       color: var(--text-main);
       font-family: inherit;
       font-size: 0.85rem;
       outline: none;
-      transition: all 0.25s var(--ease-smooth);
+      transition: border-color 0.2s ease;
     }
 
     .search-wrapper input::placeholder {
@@ -273,7 +269,6 @@
 
     .search-wrapper input:focus {
       border-color: var(--accent);
-      background: rgba(0, 0, 0, 0.45);
     }
 
     .search-wrapper i {
@@ -288,13 +283,13 @@
     .controls-right {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
     }
 
     .segmented-filters {
       display: inline-flex;
-      background: rgba(0, 0, 0, 0.3);
+      background: #0d0d11;
       padding: 3px;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
@@ -310,7 +305,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s var(--ease-smooth);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .filter-tab:hover {
@@ -323,7 +318,7 @@
     }
 
     .theme-dropdown {
-      background: rgba(0, 0, 0, 0.3);
+      background: #0d0d11;
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
       padding: 8px 12px;
@@ -333,7 +328,7 @@
       font-weight: 600;
       cursor: pointer;
       outline: none;
-      transition: border-color 0.25s var(--ease-smooth);
+      transition: border-color 0.2s ease, color 0.2s ease;
     }
 
     .theme-dropdown:hover {
@@ -342,15 +337,13 @@
     }
 
     .theme-dropdown option {
-      background: var(--surface-solid);
+      background: var(--surface);
       color: var(--text-main);
     }
 
     /* Part Sections */
     .part-block {
       background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
       margin-bottom: 28px;
@@ -404,21 +397,20 @@
     }
 
     .vol-card {
-      background: rgba(16, 16, 21, 0.85);
+      background: #101015;
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       display: flex;
       flex-direction: column;
       cursor: pointer;
       overflow: hidden;
-      transition: transform 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth);
+      transition: transform 0.25s var(--ease-smooth), border-color 0.25s ease;
       position: relative;
     }
 
     .vol-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
       border-color: var(--border-hover);
-      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.65);
     }
 
     .vol-card.status-owned {
@@ -432,7 +424,7 @@
     .cover-box {
       width: 100%;
       aspect-ratio: 2 / 3;
-      background: #0e0e12;
+      background: #0d0d11;
       position: relative;
       overflow: hidden;
     }
@@ -442,17 +434,14 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.45s var(--ease-smooth), filter 0.35s ease, opacity 0.35s ease;
+      transition: opacity 0.25s ease;
     }
 
     .vol-card.status-missing .cover-box img {
-      filter: saturate(0.55);
-      opacity: 0.8;
+      opacity: 0.72;
     }
 
     .vol-card:hover .cover-box img {
-      transform: scale(1.04);
-      filter: saturate(1);
       opacity: 1;
     }
 
@@ -479,7 +468,7 @@
       height: 8px;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 0 3px rgba(12, 12, 15, 0.8);
+      box-shadow: 0 0 0 3px rgba(11, 11, 14, 0.85);
       z-index: 2;
     }
 
@@ -513,7 +502,6 @@
       padding: 5px 8px;
       border-radius: 7px;
       margin-top: auto;
-      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .status-owned .vol-badge {
@@ -535,9 +523,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 8, 0.75);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(5, 5, 8, 0.82);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -545,7 +531,7 @@
       padding: 16px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s var(--ease-smooth);
+      transition: opacity 0.22s ease;
     }
 
     .modal-backdrop.open {
@@ -554,15 +540,15 @@
     }
 
     .modal-window {
-      background: var(--surface-solid);
+      background: var(--surface-elevated);
       border: 1px solid var(--border-hover);
       border-radius: 18px;
-      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85);
       width: 100%;
       max-width: 420px;
       padding: 24px;
-      transform: translateY(12px) scale(0.98);
-      transition: transform 0.32s var(--ease-smooth);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.25s var(--ease-smooth);
     }
 
     .modal-backdrop.open .modal-window {
@@ -594,7 +580,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .modal-close:hover {
@@ -627,7 +613,7 @@
       font-weight: 600;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s var(--ease-smooth);
+      transition: all 0.2s ease;
     }
 
     .status-choice:hover {
@@ -673,7 +659,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: all 0.2s var(--ease-smooth);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .shop-btn:hover {
@@ -684,7 +670,7 @@
     .notes-input {
       width: 100%;
       height: 82px;
-      background: rgba(0, 0, 0, 0.3);
+      background: #0d0d11;
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       color: var(--text-main);
@@ -712,15 +698,11 @@
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.15s ease;
+      transition: opacity 0.2s ease;
     }
 
     .save-btn:hover {
-      opacity: 0.92;
-    }
-
-    .save-btn:active {
-      transform: scale(0.99);
+      opacity: 0.9;
     }
 
     footer {
@@ -754,6 +736,8 @@
 </head>
 <body class="theme-default">
 
+  <div class="bg-layer"></div>
+
   <header>
     <div class="header-container">
       <div class="brand">
@@ -763,11 +747,11 @@
         <span class="brand-title">JJBA Counter</span>
       </div>
       <div class="header-actions">
-        <button class="btn" onclick="exportData()" title="Εξαγωγή Backup">
+        <button class="btn" onclick="exportData()" title="Export Backup">
           <i class="fa-solid fa-arrow-up-from-bracket"></i> <span>Backup</span>
         </button>
-        <button class="btn" onclick="importData()" title="Εισαγωγή Backup">
-          <i class="fa-solid fa-arrow-down-to-bracket"></i> <span>Εισαγωγή</span>
+        <button class="btn" onclick="importData()" title="Import Backup">
+          <i class="fa-solid fa-arrow-down-to-bracket"></i> <span>Import</span>
         </button>
       </div>
     </div>
@@ -777,7 +761,7 @@
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-header">
-          <span>Συνολική πρόοδος</span>
+          <span>Collection Progress</span>
           <span id="total-count-text">0 / 0</span>
         </div>
         <div class="stat-value">
@@ -789,20 +773,20 @@
       </div>
 
       <div class="stat-card">
-        <div class="stat-header"><span>Στη βιβλιοθήκη</span></div>
+        <div class="stat-header"><span>In Library</span></div>
         <div class="stat-value" style="color: var(--status-owned);">
           <span id="owned-count">0</span>
-          <span class="stat-sub">τόμοι</span>
+          <span class="stat-sub">volumes</span>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-header"><span>Wishlist & Υπόλοιποι</span></div>
+        <div class="stat-header"><span>Wishlist & Remaining</span></div>
         <div class="stat-value">
           <span id="wishlist-count" style="color: var(--status-wish);">0</span>
-          <span class="stat-sub">θέλω /</span>
+          <span class="stat-sub">wishlist /</span>
           <span id="missing-count" style="color: var(--text-secondary);">0</span>
-          <span class="stat-sub">λείπουν</span>
+          <span class="stat-sub">missing</span>
         </div>
       </div>
     </div>
@@ -810,18 +794,18 @@
     <div class="toolbar">
       <div class="search-wrapper">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="search-input" placeholder="Αναζήτηση τόμου ή part..." oninput="renderApp()">
+        <input type="text" id="search-input" placeholder="Search volume or part..." oninput="renderApp()">
       </div>
 
       <div class="controls-right">
         <div class="segmented-filters">
-          <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">Όλα</button>
-          <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">Έχω</button>
-          <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">Θέλω</button>
-          <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Λείπουν</button>
+          <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">All</button>
+          <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">Owned</button>
+          <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">Wishlist</button>
+          <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Missing</button>
         </div>
 
-        <select class="theme-dropdown" id="theme-selector" onchange="changeTheme(this.value)" title="Χρώμα έμφασης">
+        <select class="theme-dropdown" id="theme-selector" onchange="changeTheme(this.value)" title="Accent Theme">
           <option value="default">Morioh Purple</option>
           <option value="part3">Stardust Blue</option>
           <option value="part5">Golden Wind</option>
@@ -843,14 +827,14 @@
         </button>
       </div>
       
-      <span class="field-label">Κατάσταση</span>
+      <span class="field-label">Status</span>
       <div class="status-selector">
-        <div class="status-choice" data-status="owned" onclick="setVolumeStatus('owned')">Έχω</div>
-        <div class="status-choice" data-status="wishlist" onclick="setVolumeStatus('wishlist')">Θέλω</div>
-        <div class="status-choice" data-status="missing" onclick="setVolumeStatus('missing')">Δεν έχω</div>
+        <div class="status-choice" data-status="owned" onclick="setVolumeStatus('owned')">Owned</div>
+        <div class="status-choice" data-status="wishlist" onclick="setVolumeStatus('wishlist')">Wishlist</div>
+        <div class="status-choice" data-status="missing" onclick="setVolumeStatus('missing')">Missing</div>
       </div>
 
-      <span class="field-label">Αναζήτηση τιμής</span>
+      <span class="field-label">Check Prices</span>
       <div class="shop-links">
         <a id="skroutz-link" href="#" target="_blank" class="shop-btn">
           <i class="fa-solid fa-magnifying-glass"></i> Skroutz
@@ -860,16 +844,16 @@
         </a>
       </div>
 
-      <span class="field-label">Σημειώσεις</span>
-      <textarea class="notes-input" id="modal-notes" placeholder="Τιμή αγοράς, κατάσταση, έκδοση..."></textarea>
+      <span class="field-label">Notes</span>
+      <textarea class="notes-input" id="modal-notes" placeholder="Price paid, condition, edition notes..."></textarea>
 
-      <button class="save-btn" onclick="saveModalData()">Αποθήκευση</button>
+      <button class="save-btn" onclick="saveModalData()">Save Changes</button>
     </div>
   </div>
 
   <footer>
     <p>JoJo's Bizarre Adventure Hardcover Tracker</p>
-    <p style="margin-top: 6px;"><a href="#" onclick="resetDataConfirmation()">Επαναφορά δεδομένων</a></p>
+    <p style="margin-top: 6px;"><a href="#" onclick="resetDataConfirmation()">Reset all data</a></p>
   </footer>
 
   <script>
@@ -1143,7 +1127,7 @@
             userState = JSON.parse(ev.target.result);
             saveState();
           } catch(err) {
-            alert('Μη έγκυρο αρχείο backup.');
+            alert('Invalid backup file.');
           }
         };
       };
@@ -1151,7 +1135,7 @@
     };
 
     window.resetDataConfirmation = function() {
-      if (confirm('Θέλεις σίγουρα να διαγράψεις όλα τα δεδομένα της συλλογής;')) {
+      if (confirm('Are you sure you want to reset all collection data?')) {
         userState = {};
         saveState();
       }
@@ -1186,11 +1170,11 @@
 
           visibleCount++;
 
-          let statusLabel = 'Λείπει';
-          if (status === 'owned') statusLabel = 'Έχω';
-          if (status === 'wishlist') statusLabel = 'Θέλω';
+          let statusLabel = 'Missing';
+          if (status === 'owned') statusLabel = 'Owned';
+          if (status === 'wishlist') statusLabel = 'Wishlist';
 
-          const noteDot = volState.notes.trim() ? `<span class="note-dot" title="Έχει σημείωση"></span>` : '';
+          const noteDot = volState.notes.trim() ? `<span class="note-dot" title="Has note"></span>` : '';
 
           volumesHTML += `
             <div class="vol-card status-${status}" onclick="openModal('${vol.id}')" oncontextmenu="quickToggleStatus(event, '${vol.id}')">
@@ -1229,7 +1213,7 @@
 
       const totalPercent = totalVolumes > 0 ? Math.round((ownedCount / totalVolumes) * 100) : 0;
       document.getElementById('total-percent').innerText = `${totalPercent}%`;
-      document.getElementById('total-count-text').innerText = `${ownedCount} / ${totalVolumes} τόμοι`;
+      document.getElementById('total-count-text').innerText = `${ownedCount} / ${totalVolumes} vols`;
       document.getElementById('total-progress-bar').style.width = `${totalPercent}%`;
       
       document.getElementById('owned-count').innerText = ownedCount;
