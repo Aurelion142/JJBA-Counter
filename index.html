@@ -1032,17 +1032,17 @@
         btn.classList.toggle('active', btn.dataset.status === status);
       });
 
-      // Amazon link (full details)
+      // Amazon link
       const amazonQuery = encodeURIComponent(`JoJo's Bizarre Adventure ${partObj.title.split('(')[0].trim()} ${volObj.title}`);
       document.getElementById('amazon-link').href = `https://www.amazon.de/s?k=${amazonQuery}`;
 
-      // Skroutz link (clean query without subtitle for better Greek shop matching)
+      // Skroutz link via targeted Google site-search (bypasses Skroutz external redirect)
       const cleanPart = partObj.title.split(':')[0].split('(')[0].trim();
       const cleanVol = volObj.title.split('-')[0].trim();
       const skroutzQuery = partObj.id === 9
-        ? encodeURIComponent(cleanVol)
-        : encodeURIComponent(`JoJo's Bizarre Adventure ${cleanPart} ${cleanVol}`);
-      document.getElementById('skroutz-link').href = `https://www.skroutz.gr/search?key=${skroutzQuery}`;
+        ? encodeURIComponent(`site:skroutz.gr ${cleanVol}`)
+        : encodeURIComponent(`site:skroutz.gr JoJo's Bizarre Adventure ${cleanPart} ${cleanVol}`);
+      document.getElementById('skroutz-link').href = `https://www.google.com/search?q=${skroutzQuery}`;
 
       document.getElementById('modal-notes').value = notes;
       document.getElementById('volume-modal').classList.add('open');
