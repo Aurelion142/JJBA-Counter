@@ -1032,9 +1032,17 @@
         btn.classList.toggle('active', btn.dataset.status === status);
       });
 
-      const query = encodeURIComponent(`JoJo's Bizarre Adventure ${partObj.title.split('(')[0].trim()} ${volObj.title}`);
-      document.getElementById('skroutz-link').href = `https://www.skroutz.gr/search?key=${query}`;
-      document.getElementById('amazon-link').href = `https://www.amazon.de/s?k=${query}`;
+      // Amazon link (full details)
+      const amazonQuery = encodeURIComponent(`JoJo's Bizarre Adventure ${partObj.title.split('(')[0].trim()} ${volObj.title}`);
+      document.getElementById('amazon-link').href = `https://www.amazon.de/s?k=${amazonQuery}`;
+
+      // Skroutz link (clean query without subtitle for better Greek shop matching)
+      const cleanPart = partObj.title.split(':')[0].split('(')[0].trim();
+      const cleanVol = volObj.title.split('-')[0].trim();
+      const skroutzQuery = partObj.id === 9
+        ? encodeURIComponent(cleanVol)
+        : encodeURIComponent(`JoJo's Bizarre Adventure ${cleanPart} ${cleanVol}`);
+      document.getElementById('skroutz-link').href = `https://www.skroutz.gr/search?key=${skroutzQuery}`;
 
       document.getElementById('modal-notes').value = notes;
       document.getElementById('volume-modal').classList.add('open');
