@@ -3,37 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JJBA ARCHIVE // COLLECTION TRACKER</title>
+  <title>JJBA Counter — Συλλογή Manga</title>
   
-  <meta name="theme-color" content="#0a0a0c">
+  <meta name="theme-color" content="#0d0d10">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="JJBA Archive">
+  <meta name="apple-mobile-web-app-title" content="JJBA Counter">
   
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="apple-touch-icon" href="./favicon.png">
   
-  <!-- Manga & Editorial Typography -->
+  <!-- Clean, Modern Editorial Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <style>
     :root {
-      --bg-base: #09090b;
-      --surface: #121216;
-      --surface-elevated: #18181f;
-      --border-hard: #2e2e3a;
-      --border-bright: #f4f4f5;
+      --bg-base: #0c0c0f;
+      --surface: rgba(22, 22, 28, 0.78);
+      --surface-solid: #16161c;
+      --surface-hover: rgba(34, 34, 44, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.18);
       
-      --accent-primary: #d946ef;   /* JoJo Magenta */
-      --accent-secondary: #facc15; /* Manga Gold */
-      --status-owned: #16a34a;
+      --accent: #c084fc;
+      --accent-soft: rgba(192, 132, 252, 0.15);
+      --star-gold: #f59e0b;
+      
+      --status-owned: #22c55e;
+      --status-owned-bg: rgba(34, 197, 94, 0.14);
       --status-wish: #eab308;
-      --status-miss: #3f3f46;
+      --status-wish-bg: rgba(234, 179, 8, 0.14);
       
       --part1-color: #10b981;
       --part2-color: #ef4444;
@@ -45,57 +49,54 @@
       --kishibe-color: #8b5cf6;
       --extras-color: #f43f5e;
       
-      --text-main: #fafafa;
-      --text-dim: #a1a1aa;
+      --text-main: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body.theme-part3 { --accent-primary: #3b82f6; --accent-secondary: #facc15; }
-    body.theme-part5 { --accent-primary: #eab308; --accent-secondary: #c084fc; }
-    body.theme-part6 { --accent-primary: #ec4899; --accent-secondary: #22d3ee; }
+    body.theme-part3 { --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.15); }
+    body.theme-part5 { --accent: #facc15; --accent-soft: rgba(250, 204, 21, 0.15); }
+    body.theme-part6 { --accent: #f472b6; --accent-soft: rgba(244, 114, 182, 0.15); }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       background-color: var(--bg-base);
       background-image: 
-        linear-gradient(to right, rgba(9, 9, 11, 0.92) 35%, rgba(9, 9, 11, 0.72) 100%),
+        radial-gradient(circle at 85% 85%, rgba(12, 12, 15, 0.35) 0%, rgba(12, 12, 15, 0.94) 68%),
         url('./bg.png');
       background-size: cover;
       background-position: right bottom;
       background-attachment: fixed;
       color: var(--text-main);
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      padding-bottom: 60px;
+      padding-bottom: 72px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle Manga Screentone Pattern Overlay */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
-      background-size: 16px 16px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
+    /* Smooth Sticky Header */
     header {
-      background: var(--bg-base);
-      border-bottom: 2px solid var(--border-hard);
+      background: rgba(12, 12, 15, 0.75);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
       position: sticky;
       top: 0;
       z-index: 100;
-      padding: 14px 20px;
+      padding: 14px 24px;
     }
 
     .header-container {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -105,32 +106,26 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .jojo-star {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       transform: rotate(-14deg);
-      fill: var(--accent-secondary);
+      fill: var(--star-gold);
+      transition: transform 0.4s var(--ease-smooth);
+    }
+
+    .brand:hover .jojo-star {
+      transform: rotate(0deg) scale(1.08);
     }
 
     .brand-title {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.75rem;
-      letter-spacing: 2px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--text-main);
-      text-transform: uppercase;
-      line-height: 1;
-    }
-
-    .brand-sub {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.7rem;
-      color: var(--accent-primary);
-      border: 1px solid var(--accent-primary);
-      padding: 2px 6px;
-      text-transform: uppercase;
     }
 
     .header-actions {
@@ -139,186 +134,232 @@
     }
 
     .btn {
-      background: var(--surface);
-      border: 1px solid var(--border-hard);
-      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
       padding: 8px 14px;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      gap: 7px;
+      transition: all 0.25s var(--ease-smooth);
     }
 
     .btn:hover {
-      border-color: var(--text-main);
-      background: var(--surface-elevated);
-      transform: translate(-2px, -2px);
-      box-shadow: 3px 3px 0px var(--accent-primary);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-hover);
+      color: var(--text-main);
+      transform: translateY(-1px);
     }
 
     .btn:active {
-      transform: translate(0, 0);
-      box-shadow: none;
+      transform: translateY(0);
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 28px auto;
-      padding: 0 20px;
-      position: relative;
-      z-index: 2;
+      padding: 0 24px;
     }
 
-    /* Manga Panel Stats */
+    /* Overview Stats */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }
 
-    .stat-panel {
+    .stat-card {
       background: var(--surface);
-      border: 2px solid var(--border-hard);
-      padding: 18px 20px;
-      box-shadow: 5px 5px 0px #000;
-      position: relative;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 22px;
+      transition: border-color 0.3s var(--ease-smooth);
     }
 
-    .stat-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      letter-spacing: 1px;
-      margin-bottom: 6px;
+    .stat-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .stat-header {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
     }
 
-    .stat-number {
-      font-family: 'Anton', sans-serif;
-      font-size: 2.2rem;
-      letter-spacing: 1px;
-      line-height: 1.1;
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 8px;
     }
 
     .stat-sub {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--text-dim);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
     .progress-track {
       width: 100%;
-      height: 10px;
-      background: #000;
-      border: 1px solid var(--border-hard);
-      margin-top: 12px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 99px;
+      margin-top: 14px;
+      overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      background: var(--accent-primary);
+      background: var(--accent);
+      border-radius: 99px;
       width: 0%;
-      transition: width 0.3s ease;
+      transition: width 0.6s var(--ease-smooth), background-color 0.3s ease;
     }
 
-    /* Toolbar */
+    /* Search & Filter Bar */
     .toolbar {
       background: var(--surface);
-      border: 2px solid var(--border-hard);
-      padding: 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
       margin-bottom: 28px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 5px 5px 0px #000;
     }
 
     .search-wrapper {
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
       position: relative;
     }
 
     .search-wrapper input {
       width: 100%;
-      padding: 9px 12px 9px 36px;
-      background: #09090b;
-      border: 1px solid var(--border-hard);
+      padding: 9px 14px 9px 36px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
       color: var(--text-main);
-      font-family: 'Space Mono', monospace;
-      font-size: 0.82rem;
+      font-family: inherit;
+      font-size: 0.85rem;
       outline: none;
+      transition: all 0.25s var(--ease-smooth);
+    }
+
+    .search-wrapper input::placeholder {
+      color: var(--text-muted);
     }
 
     .search-wrapper input:focus {
-      border-color: var(--accent-primary);
+      border-color: var(--accent);
+      background: rgba(0, 0, 0, 0.45);
     }
 
     .search-wrapper i {
       position: absolute;
-      left: 12px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--text-dim);
+      color: var(--text-muted);
       font-size: 0.8rem;
     }
 
     .controls-right {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
-    .filter-tab, .theme-dropdown {
-      background: #09090b;
-      border: 1px solid var(--border-hard);
-      color: var(--text-dim);
-      padding: 8px 12px;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      cursor: pointer;
-      outline: none;
+    .segmented-filters {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
     }
 
-    .filter-tab:hover, .theme-dropdown:hover {
-      border-color: var(--text-dim);
+    .filter-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-smooth);
+    }
+
+    .filter-tab:hover {
       color: var(--text-main);
     }
 
     .filter-tab.active {
-      background: var(--accent-primary);
-      color: #000;
-      border-color: var(--accent-primary);
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+    }
+
+    .theme-dropdown {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.25s var(--ease-smooth);
+    }
+
+    .theme-dropdown:hover {
+      border-color: var(--border-hover);
+      color: var(--text-main);
+    }
+
+    .theme-dropdown option {
+      background: var(--surface-solid);
+      color: var(--text-main);
     }
 
     /* Part Sections */
     .part-block {
       background: var(--surface);
-      border: 2px solid var(--border-hard);
-      margin-bottom: 32px;
-      box-shadow: 6px 6px 0px #000;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      margin-bottom: 28px;
+      overflow: hidden;
     }
 
     .part-header {
-      padding: 14px 20px;
-      background: #0d0d11;
-      border-bottom: 2px solid var(--border-hard);
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -332,64 +373,66 @@
       gap: 12px;
     }
 
-    .part-stripe {
-      width: 8px;
-      height: 26px;
+    .part-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
 
     .part-name {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.45rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .part-counter {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.8rem;
-      background: #000;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
       padding: 4px 10px;
-      border: 1px solid var(--border-hard);
-      color: var(--text-dim);
+      border-radius: 99px;
     }
 
-    /* Volumes Grid */
+    /* Volumes Shelf Grid */
     .volumes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 16px;
-      padding: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 18px;
+      padding: 22px;
     }
 
     .vol-card {
-      background: #0d0d11;
-      border: 2px solid var(--border-hard);
+      background: rgba(16, 16, 21, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth);
       position: relative;
     }
 
     .vol-card:hover {
-      transform: translate(-3px, -3px);
-      border-color: var(--text-main);
-      box-shadow: 4px 4px 0px var(--accent-primary);
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.65);
     }
 
     .vol-card.status-owned {
-      border-color: var(--status-owned);
+      border-color: rgba(34, 197, 94, 0.35);
     }
 
     .vol-card.status-wishlist {
-      border-color: var(--status-wish);
+      border-color: rgba(234, 179, 8, 0.35);
     }
 
     .cover-box {
       width: 100%;
       aspect-ratio: 2 / 3;
-      background: #050507;
-      border-bottom: 2px solid var(--border-hard);
+      background: #0e0e12;
       position: relative;
       overflow: hidden;
     }
@@ -399,15 +442,17 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.45s var(--ease-smooth), filter 0.35s ease, opacity 0.35s ease;
     }
 
     .vol-card.status-missing .cover-box img {
-      filter: grayscale(45%) contrast(1.05);
-      opacity: 0.75;
+      filter: saturate(0.55);
+      opacity: 0.8;
     }
 
     .vol-card:hover .cover-box img {
-      filter: none;
+      transform: scale(1.04);
+      filter: saturate(1);
       opacity: 1;
     }
 
@@ -418,146 +463,149 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-family: 'Anton', sans-serif;
-      font-size: 1.4rem;
-      color: var(--text-dim);
-      background: repeating-linear-gradient(
-        45deg,
-        #0b0b0e,
-        #0b0b0e 10px,
-        #111116 10px,
-        #111116 20px
-      );
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #111116;
       gap: 6px;
     }
 
-    .note-indicator {
+    .note-dot {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      background: #000;
-      color: var(--accent-secondary);
-      border: 1px solid var(--accent-secondary);
-      font-size: 0.65rem;
-      padding: 2px 5px;
-      font-family: 'Space Mono', monospace;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(12, 12, 15, 0.8);
+      z-index: 2;
     }
 
     .vol-meta {
-      padding: 10px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       flex-grow: 1;
-      gap: 8px;
+      gap: 10px;
     }
 
     .vol-num {
-      font-family: 'Space Mono', monospace;
+      font-family: 'JetBrains Mono', monospace;
       font-size: 0.68rem;
-      color: var(--text-dim);
-      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
     .vol-name {
       font-size: 0.82rem;
-      font-weight: 700;
-      line-height: 1.25;
+      font-weight: 600;
+      line-height: 1.3;
       color: var(--text-main);
+      margin-top: 2px;
     }
 
     .vol-badge {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-align: center;
-      padding: 4px 0;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-top: 1px solid var(--border-hard);
+      padding: 5px 8px;
+      border-radius: 7px;
       margin-top: auto;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .status-owned .vol-badge {
-      background: var(--status-owned);
-      color: #000;
-      border-color: var(--status-owned);
+      background: var(--status-owned-bg);
+      color: var(--status-owned);
     }
 
     .status-wishlist .vol-badge {
-      background: var(--status-wish);
-      color: #000;
-      border-color: var(--status-wish);
+      background: var(--status-wish-bg);
+      color: var(--status-wish);
     }
 
     .status-missing .vol-badge {
-      background: transparent;
-      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
     }
 
-    /* Modal */
+    /* Smooth Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: none;
+      background: rgba(5, 5, 8, 0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1000;
       padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-smooth);
     }
 
     .modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .modal-window {
-      background: var(--surface);
-      border: 2px solid var(--text-main);
-      box-shadow: 8px 8px 0px var(--accent-primary);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hover);
+      border-radius: 18px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8);
       width: 100%;
-      max-width: 440px;
-      padding: 22px;
+      max-width: 420px;
+      padding: 24px;
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.32s var(--ease-smooth);
+    }
+
+    .modal-backdrop.open .modal-window {
+      transform: translateY(0) scale(1);
     }
 
     .modal-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      border-bottom: 1px solid var(--border-hard);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       gap: 12px;
     }
 
     .modal-title {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.4rem;
-      letter-spacing: 1px;
-      line-height: 1.2;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
     }
 
     .modal-close {
-      background: none;
-      border: 1px solid var(--border-hard);
-      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: var(--text-secondary);
       width: 30px;
       height: 30px;
+      border-radius: 50%;
       cursor: pointer;
-      font-family: 'Space Mono', monospace;
-      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
     }
 
     .modal-close:hover {
-      background: #ef4444;
-      border-color: #ef4444;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
     }
 
     .field-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      color: var(--text-dim);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 8px;
       display: block;
     }
@@ -570,34 +618,39 @@
     }
 
     .status-choice {
-      padding: 10px 6px;
-      border: 1px solid var(--border-hard);
-      background: #09090b;
-      color: var(--text-dim);
-      font-family: 'Space Mono', monospace;
-      font-size: 0.75rem;
-      font-weight: 700;
+      padding: 9px 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
       text-align: center;
-      text-transform: uppercase;
       cursor: pointer;
+      transition: all 0.2s var(--ease-smooth);
+    }
+
+    .status-choice:hover {
+      border-color: var(--border-hover);
+      color: var(--text-main);
     }
 
     .status-choice.active[data-status="owned"] {
-      background: var(--status-owned);
-      color: #000;
-      border-color: var(--status-owned);
+      background: var(--status-owned-bg);
+      color: var(--status-owned);
+      border-color: rgba(34, 197, 94, 0.4);
     }
 
     .status-choice.active[data-status="wishlist"] {
-      background: var(--status-wish);
-      color: #000;
-      border-color: var(--status-wish);
+      background: var(--status-wish-bg);
+      color: var(--status-wish);
+      border-color: rgba(234, 179, 8, 0.4);
     }
 
     .status-choice.active[data-status="missing"] {
-      background: #ef4444;
-      color: #fff;
-      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
     }
 
     .shop-links {
@@ -608,95 +661,94 @@
     }
 
     .shop-btn {
-      padding: 8px;
-      border: 1px solid var(--border-hard);
-      background: #09090b;
+      padding: 9px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
       color: var(--text-main);
-      font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
+      font-size: 0.8rem;
+      font-weight: 600;
       text-decoration: none;
-      text-align: center;
-      text-transform: uppercase;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
+      transition: all 0.2s var(--ease-smooth);
     }
 
     .shop-btn:hover {
-      border-color: var(--accent-secondary);
-      color: var(--accent-secondary);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-hover);
     }
 
     .notes-input {
       width: 100%;
-      height: 75px;
-      background: #09090b;
-      border: 1px solid var(--border-hard);
+      height: 82px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
       color: var(--text-main);
-      padding: 10px;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.8rem;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
       resize: none;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       outline: none;
+      transition: border-color 0.2s ease;
     }
 
     .notes-input:focus {
-      border-color: var(--accent-primary);
+      border-color: var(--accent);
     }
 
     .save-btn {
       width: 100%;
-      padding: 12px;
-      background: var(--accent-primary);
+      padding: 11px;
+      background: var(--text-main);
       border: none;
-      color: #000;
-      font-family: 'Space Mono', monospace;
+      border-radius: 10px;
+      color: #09090b;
+      font-family: inherit;
       font-size: 0.85rem;
       font-weight: 700;
-      text-transform: uppercase;
       cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
     }
 
     .save-btn:hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
-    .hint-bar {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+    .save-btn:active {
+      transform: scale(0.99);
     }
 
     footer {
       text-align: center;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--text-dim);
-      margin-top: 50px;
-      position: relative;
-      z-index: 2;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 56px;
     }
 
     footer a {
-      color: #ef4444;
+      color: var(--text-secondary);
       text-decoration: none;
-      border-bottom: 1px dashed #ef4444;
+      transition: color 0.2s ease;
     }
 
-    @media (max-width: 600px) {
+    footer a:hover {
+      color: #f87171;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 12px 16px; }
+      .container { padding: 0 16px; margin: 20px auto; }
       .volumes-grid {
-        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
         gap: 12px;
-        padding: 12px;
+        padding: 14px;
       }
-      .brand-sub { display: none; }
+      .btn span { display: none; }
     }
   </style>
 </head>
@@ -708,15 +760,14 @@
         <svg class="jojo-star" viewBox="0 0 100 100">
           <path d="M50 0 L63 35 L100 38 L72 63 L80 100 L50 79 L20 100 L28 63 L0 38 L37 35 Z" />
         </svg>
-        <span class="brand-title">JJBA COUNTER</span>
-        <span class="brand-sub">HARDCOVER ARCHIVE</span>
+        <span class="brand-title">JJBA Counter</span>
       </div>
       <div class="header-actions">
         <button class="btn" onclick="exportData()" title="Εξαγωγή Backup">
-          <i class="fa-solid fa-download"></i> <span>Export</span>
+          <i class="fa-solid fa-arrow-up-from-bracket"></i> <span>Backup</span>
         </button>
         <button class="btn" onclick="importData()" title="Εισαγωγή Backup">
-          <i class="fa-solid fa-upload"></i> <span>Import</span>
+          <i class="fa-solid fa-arrow-down-to-bracket"></i> <span>Εισαγωγή</span>
         </button>
       </div>
     </div>
@@ -724,12 +775,12 @@
 
   <div class="container">
     <div class="stats-grid">
-      <div class="stat-panel">
-        <div class="stat-label">
-          <span>COMPLETION RATE</span>
-          <span id="total-count-text">0 / 0 VOLS</span>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>Συνολική πρόοδος</span>
+          <span id="total-count-text">0 / 0</span>
         </div>
-        <div class="stat-number">
+        <div class="stat-value">
           <span id="total-percent">0%</span>
         </div>
         <div class="progress-track">
@@ -737,21 +788,21 @@
         </div>
       </div>
 
-      <div class="stat-panel">
-        <div class="stat-label"><span>IN COLLECTION</span></div>
-        <div class="stat-number" style="color: var(--status-owned);">
+      <div class="stat-card">
+        <div class="stat-header"><span>Στη βιβλιοθήκη</span></div>
+        <div class="stat-value" style="color: var(--status-owned);">
           <span id="owned-count">0</span>
-          <span class="stat-sub">VOLUMES OWNED</span>
+          <span class="stat-sub">τόμοι</span>
         </div>
       </div>
 
-      <div class="stat-panel">
-        <div class="stat-label"><span>WISHLIST / MISSING</span></div>
-        <div class="stat-number">
+      <div class="stat-card">
+        <div class="stat-header"><span>Wishlist & Υπόλοιποι</span></div>
+        <div class="stat-value">
           <span id="wishlist-count" style="color: var(--status-wish);">0</span>
-          <span class="stat-sub">/</span>
-          <span id="missing-count" style="color: #ef4444;">0</span>
-          <span class="stat-sub">REMAINING</span>
+          <span class="stat-sub">θέλω /</span>
+          <span id="missing-count" style="color: var(--text-secondary);">0</span>
+          <span class="stat-sub">λείπουν</span>
         </div>
       </div>
     </div>
@@ -759,67 +810,66 @@
     <div class="toolbar">
       <div class="search-wrapper">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="search-input" placeholder="SEARCH VOLUME OR PART..." oninput="renderApp()">
+        <input type="text" id="search-input" placeholder="Αναζήτηση τόμου ή part..." oninput="renderApp()">
       </div>
 
       <div class="controls-right">
-        <select class="theme-dropdown" id="theme-selector" onchange="changeTheme(this.value)">
-          <option value="default">PALETTE: DEFAULT</option>
-          <option value="part3">PALETTE: STARDUST</option>
-          <option value="part5">PALETTE: GOLDEN WIND</option>
-          <option value="part6">PALETTE: STONE OCEAN</option>
+        <div class="segmented-filters">
+          <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">Όλα</button>
+          <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">Έχω</button>
+          <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">Θέλω</button>
+          <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Λείπουν</button>
+        </div>
+
+        <select class="theme-dropdown" id="theme-selector" onchange="changeTheme(this.value)" title="Χρώμα έμφασης">
+          <option value="default">Morioh Purple</option>
+          <option value="part3">Stardust Blue</option>
+          <option value="part5">Golden Wind</option>
+          <option value="part6">Stone Ocean</option>
         </select>
-
-        <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">ALL</button>
-        <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">OWNED</button>
-        <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">WISHLIST</button>
-        <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">MISSING</button>
       </div>
-    </div>
-
-    <div class="hint-bar">
-      <span>[LEFT CLICK] DETAILS & NOTES</span>
-      <span>[RIGHT CLICK] QUICK STATUS TOGGLE</span>
     </div>
 
     <div id="parts-container"></div>
   </div>
 
-  <!-- Volume Modal -->
+  <!-- Modal -->
   <div class="modal-backdrop" id="volume-modal">
     <div class="modal-window">
       <div class="modal-top">
-        <div class="modal-title" id="modal-vol-title">VOLUME TITLE</div>
-        <button class="modal-close" onclick="closeModal()">X</button>
+        <div class="modal-title" id="modal-vol-title">Volume Title</div>
+        <button class="modal-close" onclick="closeModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
       
-      <span class="field-label">COLLECTION STATUS</span>
+      <span class="field-label">Κατάσταση</span>
       <div class="status-selector">
-        <div class="status-choice" data-status="owned" onclick="setVolumeStatus('owned')">OWNED</div>
-        <div class="status-choice" data-status="wishlist" onclick="setVolumeStatus('wishlist')">WISHLIST</div>
-        <div class="status-choice" data-status="missing" onclick="setVolumeStatus('missing')">MISSING</div>
+        <div class="status-choice" data-status="owned" onclick="setVolumeStatus('owned')">Έχω</div>
+        <div class="status-choice" data-status="wishlist" onclick="setVolumeStatus('wishlist')">Θέλω</div>
+        <div class="status-choice" data-status="missing" onclick="setVolumeStatus('missing')">Δεν έχω</div>
       </div>
 
-      <span class="field-label">CHECK LIVE PRICES</span>
+      <span class="field-label">Αναζήτηση τιμής</span>
       <div class="shop-links">
         <a id="skroutz-link" href="#" target="_blank" class="shop-btn">
-          <i class="fa-solid fa-tag"></i> Skroutz.gr
+          <i class="fa-solid fa-magnifying-glass"></i> Skroutz
         </a>
         <a id="amazon-link" href="#" target="_blank" class="shop-btn">
           <i class="fa-brands fa-amazon"></i> Amazon
         </a>
       </div>
 
-      <span class="field-label">NOTES / EDITION INFO</span>
-      <textarea class="notes-input" id="modal-notes" placeholder="Add notes, purchase price, or condition..."></textarea>
+      <span class="field-label">Σημειώσεις</span>
+      <textarea class="notes-input" id="modal-notes" placeholder="Τιμή αγοράς, κατάσταση, έκδοση..."></textarea>
 
-      <button class="save-btn" onclick="saveModalData()">SAVE CHANGES</button>
+      <button class="save-btn" onclick="saveModalData()">Αποθήκευση</button>
     </div>
   </div>
 
   <footer>
-    <p>JJBA HARDCOVER COLLECTOR ARCHIVE</p>
-    <p style="margin-top: 8px;"><a href="#" onclick="resetDataConfirmation()">RESET ALL DATA</a></p>
+    <p>JoJo's Bizarre Adventure Hardcover Tracker</p>
+    <p style="margin-top: 6px;"><a href="#" onclick="resetDataConfirmation()">Επαναφορά δεδομένων</a></p>
   </footer>
 
   <script>
@@ -970,7 +1020,7 @@
       const container = imgElement.parentElement;
       container.innerHTML = `
         <div class="cover-fallback">
-          <i class="fa-solid fa-book"></i>
+          <i class="fa-solid fa-book-open"></i>
           <span>VOL. ${volNumber}</span>
         </div>
       `;
@@ -1032,11 +1082,11 @@
         btn.classList.toggle('active', btn.dataset.status === status);
       });
 
-      // Amazon link
+      // Amazon search link
       const amazonQuery = encodeURIComponent(`JoJo's Bizarre Adventure ${partObj.title.split('(')[0].trim()} ${volObj.title}`);
       document.getElementById('amazon-link').href = `https://www.amazon.de/s?k=${amazonQuery}`;
 
-      // Skroutz link via targeted Google site-search (bypasses Skroutz external redirect)
+      // Skroutz targeted search link
       const cleanPart = partObj.title.split(':')[0].split('(')[0].trim();
       const cleanVol = volObj.title.split('-')[0].trim();
       const skroutzQuery = partObj.id === 9
@@ -1074,7 +1124,7 @@
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userState, null, 2));
       const a = document.createElement('a');
       a.setAttribute("href", dataStr);
-      a.setAttribute("download", `jjba_archive_backup.json`);
+      a.setAttribute("download", `jjba_backup.json`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1093,7 +1143,7 @@
             userState = JSON.parse(ev.target.result);
             saveState();
           } catch(err) {
-            alert('Invalid backup file.');
+            alert('Μη έγκυρο αρχείο backup.');
           }
         };
       };
@@ -1101,7 +1151,7 @@
     };
 
     window.resetDataConfirmation = function() {
-      if (confirm('Delete all collection progress?')) {
+      if (confirm('Θέλεις σίγουρα να διαγράψεις όλα τα δεδομένα της συλλογής;')) {
         userState = {};
         saveState();
       }
@@ -1136,21 +1186,21 @@
 
           visibleCount++;
 
-          let statusLabel = 'MISSING';
-          if (status === 'owned') statusLabel = 'OWNED';
-          if (status === 'wishlist') statusLabel = 'WISHLIST';
+          let statusLabel = 'Λείπει';
+          if (status === 'owned') statusLabel = 'Έχω';
+          if (status === 'wishlist') statusLabel = 'Θέλω';
 
-          const noteBadge = volState.notes.trim() ? `<span class="note-indicator">NOTE</span>` : '';
+          const noteDot = volState.notes.trim() ? `<span class="note-dot" title="Έχει σημείωση"></span>` : '';
 
           volumesHTML += `
             <div class="vol-card status-${status}" onclick="openModal('${vol.id}')" oncontextmenu="quickToggleStatus(event, '${vol.id}')">
               <div class="cover-box">
-                ${noteBadge}
+                ${noteDot}
                 <img src="${vol.cover}" alt="${vol.title}" loading="lazy" onerror="handleImageError(this, ${vol.number})">
               </div>
               <div class="vol-meta">
                 <div>
-                  <div class="vol-num">VOL. ${String(vol.number).padStart(2, '0')}</div>
+                  <div class="vol-num">Vol. ${vol.number}</div>
                   <div class="vol-name">${vol.title}</div>
                 </div>
                 <div class="vol-badge">${statusLabel}</div>
@@ -1166,10 +1216,10 @@
           section.innerHTML = `
             <div class="part-header">
               <div class="part-heading">
-                <div class="part-stripe" style="background: ${part.color}"></div>
-                <div class="part-name">${part.title}</div>
+                <span class="part-dot" style="background: ${part.color}"></span>
+                <span class="part-name">${part.title}</span>
               </div>
-              <div class="part-counter">${partOwned} / ${part.volumes.length} [${partPercent}%]</div>
+              <span class="part-counter">${partOwned} / ${part.volumes.length} · ${partPercent}%</span>
             </div>
             <div class="volumes-grid">${volumesHTML}</div>
           `;
@@ -1179,7 +1229,7 @@
 
       const totalPercent = totalVolumes > 0 ? Math.round((ownedCount / totalVolumes) * 100) : 0;
       document.getElementById('total-percent').innerText = `${totalPercent}%`;
-      document.getElementById('total-count-text').innerText = `${ownedCount} / ${totalVolumes} VOLS`;
+      document.getElementById('total-count-text').innerText = `${ownedCount} / ${totalVolumes} τόμοι`;
       document.getElementById('total-progress-bar').style.width = `${totalPercent}%`;
       
       document.getElementById('owned-count').innerText = ownedCount;
