@@ -157,7 +157,11 @@ const collectionsConfig = {
           { id: "vnl-ts1", title: "Rodeo (2xLP)", number: 1, cover: "./covers/vinyl/rodeo.jpeg" },
           { id: "vnl-ts2", title: "Birds in the Trap Sing McKnight", number: 2, cover: "./covers/vinyl/birds.jpeg" },
           { id: "vnl-ts3", title: "ASTROWORLD (2xLP)", number: 3, cover: "./covers/vinyl/astroworld.jpeg" },
-          { id: "vnl-ts4", title: "UTOPIA (2xLP)", number: 4, cover: "./covers/vinyl/utopia.jpeg" }
+          { id: "vnl-ts4", title: "UTOPIA (2xLP)", number: 4, cover: "./covers/vinyl/utopia.jpeg" },
+          { id: "vnl-ts5", title: "UTOPIA (Cover 5)", number: 5, cover: "./covers/vinyl/utopia-cover-5.jpeg" },
+          { id: "vnl-ts6", title: "JACKBOYS", number: 6, cover: "./covers/vinyl/jackboys.jpeg" },
+          { id: "vnl-ts7", title: "JACKBOYS 2", number: 7, cover: "./covers/vinyl/jackboys-2.jpeg" },
+          { id: "vnl-ts8", title: "Grand Theft Auto VI (Vinyl)", number: 8, cover: "./covers/vinyl/gta-vi.jpeg" }
         ]
       },
       {
@@ -166,7 +170,11 @@ const collectionsConfig = {
         color: "#f59e0b",
         volumes: [
           { id: "vnl-kw1", title: "The College Dropout (2xLP)", number: 1, cover: "./covers/vinyl/dropout.jpeg" },
-          { id: "vnl-kw3", title: "My Beautiful Dark Twisted Fantasy (3xLP)", number: 2, cover: "./covers/vinyl/mbdtf.jpeg" }
+          { id: "vnl-kw2", title: "Late Registration (2xLP)", number: 2, cover: "./covers/vinyl/late-registration.jpeg" },
+          { id: "vnl-kw3", title: "My Beautiful Dark Twisted Fantasy (3xLP)", number: 3, cover: "./covers/vinyl/mbdtf.jpeg" },
+          { id: "vnl-kw4", title: "ye", number: 4, cover: "./covers/vinyl/ye.jpeg" },
+          { id: "vnl-kw5", title: "KIDS SEE GHOSTS", number: 5, cover: "./covers/vinyl/kids-see-ghosts.jpeg" },
+          { id: "vnl-kw6", title: "Donda (4xLP)", number: 6, cover: "./covers/vinyl/donda.jpeg" }
         ]
       },
       {
@@ -186,10 +194,8 @@ const collectionsConfig = {
         title: "Don Toliver",
         color: "#3b82f6",
         volumes: [
-          { id: "vnl-dt1", title: "Heaven Or Hell", number: 1, cover: "./covers/vinyl/heaven-or-hell.jpeg" },
-          { id: "vnl-dt2", title: "Life of a DON", number: 2, cover: "./covers/vinyl/life-of-a-don.jpeg" },
-          { id: "vnl-dt3", title: "Love Sick", number: 3, cover: "./covers/vinyl/love-sick.jpeg" },
-          { id: "vnl-dt4", title: "HARDSTONE PSYCHO", number: 4, cover: "./covers/vinyl/hardstone-psycho.jpeg" }
+          { id: "vnl-dt3", title: "Love Sick", number: 1, cover: "./covers/vinyl/love-sick.jpeg" },
+          { id: "vnl-dt4", title: "HARDSTONE PSYCHO", number: 2, cover: "./covers/vinyl/hardstone-psycho.jpeg" }
         ]
       },
       {
@@ -201,7 +207,9 @@ const collectionsConfig = {
           { id: "vnl-fs2", title: "Dark Souls II - Original Game Soundtrack", number: 2, cover: "./covers/vinyl/ds2.jpeg" },
           { id: "vnl-fs3", title: "Dark Souls III - Original Game Soundtrack (2xLP)", number: 3, cover: "./covers/vinyl/ds3.jpeg" },
           { id: "vnl-fs4", title: "Elden Ring - The Vinyl Collection (Box Set)", number: 4, cover: "./covers/vinyl/elden-ring.jpeg" },
-          { id: "vnl-fs5", title: "Elden Ring: Shadow of the Erdtree OST", number: 5, cover: "./covers/vinyl/sote.jpeg" }
+          { id: "vnl-fs5", title: "Elden Ring: Shadow of the Erdtree OST", number: 5, cover: "./covers/vinyl/sote.jpeg" },
+          { id: "vnl-fs6", title: "Elden Ring: Nightreign - Original Soundtrack", number: 6, cover: "./covers/vinyl/nightreign-ost.jpeg" },
+          { id: "vnl-fs7", title: "Elden Ring: Nightreign - The Vinyl Collection", number: 7, cover: "./covers/vinyl/nightreign-collection.jpeg" }
         ]
       },
       {
