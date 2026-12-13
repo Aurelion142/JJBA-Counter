@@ -208,20 +208,17 @@ const collectionsConfig = {
           { id: "vnl-fs3", title: "Dark Souls III - Original Game Soundtrack (2xLP)", number: 3, cover: "./covers/vinyl/ds3.jpeg" },
           { id: "vnl-fs4", title: "Elden Ring - The Vinyl Collection (Box Set)", number: 4, cover: "./covers/vinyl/elden-ring.jpeg" },
           { id: "vnl-fs5", title: "Elden Ring: Shadow of the Erdtree OST", number: 5, cover: "./covers/vinyl/sote.jpeg" },
-          { id: "vnl-fs6", title: "Elden Ring: Nightreign - Original Soundtrack", number: 6, cover: "./covers/vinyl/nightreign-ost.jpeg" },
-          { id: "vnl-fs7", title: "Elden Ring: Nightreign - The Vinyl Collection", number: 7, cover: "./covers/vinyl/nightreign-collection.jpeg" }
+          { id: "vnl-fs7", title: "ELDEN RING NIGHTREIGN - The Limited-Edition Vinyl Collection (7xLP Box Set & Art Print)", number: 6, cover: "./covers/vinyl/nightreign-collection.jpeg" },
+          { id: "vnl-fs6", title: "Elden Ring: Nightreign - Original Soundtrack", number: 7, cover: "./covers/vinyl/nightreign-ost.jpeg" }
         ]
       },
       {
         id: 6,
-        title: "JoJo OSTs & Classic Rock References",
+        title: "JoJo's Bizarre Adventure OSTs",
         color: "#a855f7",
         volumes: [
-          { id: "vnl-jj1", title: "JoJo's Bizarre Adventure - Golden Wind OST", number: 1, cover: "./covers/vinyl/v1.jpeg" },
-          { id: "vnl-jj2", title: "King Crimson - In the Court of the Crimson King", number: 2, cover: "./covers/vinyl/v7.jpeg" },
-          { id: "vnl-jj3", title: "Pink Floyd - Wish You Were Here (Shine On)", number: 3, cover: "./covers/vinyl/v8.jpeg" },
-          { id: "vnl-jj4", title: "Queen - Sheer Heart Attack", number: 4, cover: "./covers/vinyl/v9.jpeg" },
-          { id: "vnl-jj5", title: "Dio - Holy Diver", number: 5, cover: "./covers/vinyl/v10.jpeg" }
+          { id: "vnl-jj1", title: "JoJo's Bizarre Adventure: Golden Wind O.S.T (2xLP)", number: 1, cover: "./covers/vinyl/jojo-golden-wind.jpeg" },
+          { id: "vnl-jj-sp", title: "JoJo's Bizarre Adventure: The Animation Special Soundtrack (Selected by JOJO magazine)", number: 2, cover: "./covers/vinyl/jojo-special-ost.jpeg" }
         ]
       }
     ]
