@@ -217,7 +217,7 @@ const collectionsConfig = {
         title: "JoJo's Bizarre Adventure OSTs",
         color: "#a855f7",
         volumes: [
-          { id: "vnl-jj1", title: "JoJo's Bizarre Adventure: Golden Wind O.S.T (2xLP)", number: 1, cover: "./covers/vinyl/jojo-golden-wind.jpeg" },
+          { id: "vnl-jj1", title: "JoJo's Bizarre Adventure: Golden Wind O.S.T (2xLP)", number: 1, cover: "./covers/vinyl/v1.jpeg" },
           { id: "vnl-jj-sp", title: "JoJo's Bizarre Adventure: The Animation Special Soundtrack (Selected by JOJO magazine)", number: 2, cover: "./covers/vinyl/jojo-special-ost.jpeg" }
         ]
       }
