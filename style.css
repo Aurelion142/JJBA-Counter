@@ -500,6 +500,20 @@ body.col-vinyl .cover-box {
   margin-top: 2px;
 }
 
+/* Inline Note Display below Title */
+.vol-note {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--accent);
+  margin-top: 5px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
 .vol-badge {
   font-size: 0.7rem;
   font-weight: 700;

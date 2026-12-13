@@ -3,6 +3,16 @@ let userState = {};
 let currentFilter = 'all';
 let selectedVolumeId = null;
 
+function escapeHTML(str) {
+  return str.replace(/[&<>"']/g, match => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[match]));
+}
+
 function switchCollection(key) {
   if (!collectionsConfig[key]) key = 'jojo';
   activeCollectionKey = key;
@@ -194,6 +204,7 @@ function renderApp() {
     part.volumes.forEach(vol => {
       const volState = userState[vol.id] || { status: 'missing', notes: '' };
       const status = volState.status;
+      const trimmedNote = (volState.notes || '').trim();
 
       if (status === 'skip') {
         skipCount++;
@@ -206,7 +217,12 @@ function renderApp() {
       }
 
       if (currentFilter !== 'all' && status !== currentFilter) return;
-      if (searchQuery && !vol.title.toLowerCase().includes(searchQuery) && !part.title.toLowerCase().includes(searchQuery)) return;
+      if (
+        searchQuery &&
+        !vol.title.toLowerCase().includes(searchQuery) &&
+        !part.title.toLowerCase().includes(searchQuery) &&
+        !trimmedNote.toLowerCase().includes(searchQuery)
+      ) return;
 
       visibleCount++;
 
@@ -215,7 +231,8 @@ function renderApp() {
       if (status === 'wishlist') statusLabel = 'Wishlist';
       if (status === 'skip') statusLabel = 'Skip';
 
-      const noteDot = volState.notes.trim() ? `<span class="note-dot" title="Has note"></span>` : '';
+      const noteDot = trimmedNote ? `<span class="note-dot" title="${escapeHTML(trimmedNote)}"></span>` : '';
+      const noteInline = trimmedNote ? `<div class="vol-note" title="${escapeHTML(trimmedNote)}">${escapeHTML(trimmedNote)}</div>` : '';
 
       volumesHTML += `
         <div class="vol-card status-${status}" onclick="openModal('${vol.id}')" oncontextmenu="quickToggleStatus(event, '${vol.id}')">
@@ -227,6 +244,7 @@ function renderApp() {
             <div>
               <div class="vol-num">${cfg.itemPrefix} ${vol.number}</div>
               <div class="vol-name">${vol.title}</div>
+              ${noteInline}
             </div>
             <div class="vol-badge">${statusLabel}</div>
           </div>
