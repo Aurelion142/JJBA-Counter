@@ -1,5 +1,7 @@
 # Collection Archive Tracker
 
+Link: https://aurelion142.github.io/JJBA-Counter/
+
 - A web-based collection made to keep track of different collections
 - The User can add his own collection with his own categories titles images
 - 4 states -Owned-Wishlist-Missing-Skip
