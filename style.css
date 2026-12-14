@@ -6,7 +6,7 @@
   --border-hover: rgba(255, 255, 255, 0.18);
   
   --accent: #c084fc;
-  --accent-soft: rgba(192, 132, 252, 0.12);
+  --accent-soft: rgba(192, 132, 252, 0.14);
   --icon-color: #f59e0b;
   
   --status-owned: #22c55e;
@@ -134,32 +134,32 @@ body.col-jojo .brand-icon {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-  padding: 0 10px 8px;
+  padding: 0 10px 10px;
 }
 
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
 }
 
 .nav-item {
   width: 100%;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
   color: var(--text-secondary);
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 600;
-  padding: 11px 12px;
+  padding: 12px 14px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .nav-item i {
@@ -171,8 +171,10 @@ body.col-jojo .brand-icon {
 }
 
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border-hover);
   color: var(--text-main);
+  transform: translateX(2px);
 }
 
 .nav-item:hover i {
@@ -181,7 +183,7 @@ body.col-jojo .brand-icon {
 
 .nav-item.active {
   background: var(--accent-soft);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent);
   color: var(--text-main);
 }
 
@@ -195,16 +197,17 @@ body.col-jojo .brand-icon {
 
 .nav-count {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.05);
-  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px 8px;
   border-radius: 99px;
 }
 
 .nav-item.active .nav-count {
   color: var(--accent);
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .sidebar-footer {
@@ -219,7 +222,7 @@ body.col-jojo .brand-icon {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: 10px;
   font-family: inherit;
   font-size: 0.78rem;
@@ -484,7 +487,6 @@ body.col-jojo .brand-icon {
   border-color: rgba(234, 179, 8, 0.35);
 }
 
-/* Faded look for items the user doesn't want */
 .vol-card.status-skip {
   opacity: 0.35;
   filter: grayscale(85%);
@@ -504,7 +506,6 @@ body.col-jojo .brand-icon {
   overflow: hidden;
 }
 
-/* Square aspect ratio for vinyls */
 body.col-vinyl .cover-box {
   aspect-ratio: 1 / 1;
 }
@@ -582,7 +583,6 @@ body.col-vinyl .cover-box {
   margin-top: 2px;
 }
 
-/* Inline Note Display below Title */
 .vol-note {
   font-size: 0.72rem;
   font-weight: 500;
@@ -835,57 +835,19 @@ footer a:hover {
   color: #f87171;
 }
 
-/* Responsive Tablet & Mobile */
-@media (max-width: 860px) {
+/* Mobile Layout - Keeps Vertical Card Stack */
+@media (max-width: 768px) {
   .app-layout {
     flex-direction: column;
   }
 
   .sidebar {
-    position: sticky;
+    position: relative;
     width: 100%;
     height: auto;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
-    gap: 10px;
-  }
-
-  .sidebar-brand {
-    padding: 0;
-    border-bottom: none;
-    margin-bottom: 0;
-  }
-
-  .brand-subtitle,
-  .sidebar-section-label {
-    display: none;
-  }
-
-  .sidebar-nav {
-    flex-direction: row;
-    flex: initial;
-    gap: 6px;
-  }
-
-  .nav-item {
-    padding: 8px 12px;
-    font-size: 0.82rem;
-    gap: 7px;
-  }
-
-  .nav-count {
-    display: none;
-  }
-
-  .sidebar-footer {
-    border-top: none;
-    padding-top: 0;
-    display: flex;
-    gap: 6px;
+    padding: 18px 16px;
   }
 
   .main-content {
@@ -895,18 +857,6 @@ footer a:hover {
   .container {
     padding: 0 16px;
     margin: 20px auto;
-  }
-}
-
-@media (max-width: 640px) {
-  .brand-text,
-  .btn span {
-    display: none;
-  }
-
-  .nav-item {
-    padding: 8px 10px;
-    font-size: 0.78rem;
   }
 
   .volumes-grid {
