@@ -20,7 +20,7 @@
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
 
-  --sidebar-width: 245px;
+  --sidebar-width: 250px;
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -113,6 +113,7 @@ body.col-jojo .brand-icon {
 .brand-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .brand-title {
@@ -120,6 +121,9 @@ body.col-jojo .brand-icon {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-subtitle {
@@ -142,6 +146,8 @@ body.col-jojo .brand-icon {
   flex-direction: column;
   gap: 8px;
   flex: 1;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .nav-item {
@@ -151,12 +157,12 @@ body.col-jojo .brand-icon {
   border-radius: 12px;
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  padding: 12px 14px;
+  padding: 11px 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
   text-align: left;
   transition: all 0.2s ease;
@@ -165,16 +171,16 @@ body.col-jojo .brand-icon {
 .nav-item i {
   width: 18px;
   text-align: center;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
   transition: color 0.2s ease;
+  flex-shrink: 0;
 }
 
 .nav-item:hover {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--border-hover);
   color: var(--text-main);
-  transform: translateX(2px);
 }
 
 .nav-item:hover i {
@@ -193,21 +199,66 @@ body.col-jojo .brand-icon {
 
 .nav-label {
   flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-count {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--text-secondary);
   background: rgba(255, 255, 255, 0.06);
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 99px;
+  flex-shrink: 0;
 }
 
 .nav-item.active .nav-count {
   color: var(--accent);
   background: rgba(0, 0, 0, 0.35);
+}
+
+.nav-del {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  padding: 3px 5px;
+  border-radius: 6px;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+
+.nav-del:hover {
+  opacity: 1;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.add-collection-btn {
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.add-collection-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .sidebar-footer {
@@ -222,7 +273,7 @@ body.col-jojo .brand-icon {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  padding: 9px 10px;
+  padding: 9px 12px;
   border-radius: 10px;
   font-family: inherit;
   font-size: 0.78rem;
@@ -239,6 +290,16 @@ body.col-jojo .brand-icon {
   background: rgba(255, 255, 255, 0.09);
   border-color: var(--border-hover);
   color: var(--text-main);
+}
+
+.btn.accent-btn {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-main);
+}
+
+.btn.accent-btn i {
+  color: var(--accent);
 }
 
 /* Main Content Area */
@@ -452,6 +513,27 @@ body.col-jojo .brand-icon {
   background: rgba(255, 255, 255, 0.05);
   padding: 4px 10px;
   border-radius: 99px;
+}
+
+/* Empty State */
+.empty-state {
+  background: var(--surface);
+  border: 1px dashed var(--border-hover);
+  border-radius: 18px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty-state i {
+  font-size: 2rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  font-size: 0.92rem;
+  margin-bottom: 16px;
 }
 
 /* Items Shelf Grid */
@@ -704,6 +786,77 @@ body.col-vinyl .cover-box {
   display: block;
 }
 
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: #0d0d11;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+}
+
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.icon-choice {
+  padding: 10px;
+  background: #0d0d11;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.icon-choice.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.color-picker {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.color-choice {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.color-choice.active {
+  border-color: #ffffff;
+  transform: scale(1.15);
+}
+
+.privacy-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .status-selector {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -801,8 +954,13 @@ body.col-vinyl .cover-box {
   border-color: var(--accent);
 }
 
+.modal-actions-row {
+  display: flex;
+  gap: 8px;
+}
+
 .save-btn {
-  width: 100%;
+  flex: 1;
   padding: 11px;
   background: var(--text-main);
   border: none;
@@ -817,6 +975,20 @@ body.col-vinyl .cover-box {
 
 .save-btn:hover {
   opacity: 0.9;
+}
+
+.delete-item-btn {
+  padding: 0 14px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 10px;
+  color: #f87171;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.delete-item-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
 }
 
 footer {
@@ -836,7 +1008,7 @@ footer a:hover {
   color: #f87171;
 }
 
-/* Mobile Layout - Keeps Vertical Card Stack */
+/* Mobile Layout */
 @media (max-width: 768px) {
   .app-layout {
     flex-direction: column;

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body class="col-jojo">
 
@@ -42,23 +42,14 @@
       </div>
 
       <div class="sidebar-section-label">Collections</div>
-      <nav class="sidebar-nav">
-        <button class="nav-item active" data-collection="jojo" onclick="switchCollection('jojo')">
-          <i class="fa-solid fa-book-open"></i>
-          <span class="nav-label">JoJo Manga</span>
-          <span class="nav-count" id="nav-count-jojo">0/0</span>
-        </button>
-        <button class="nav-item" data-collection="vinyl" onclick="switchCollection('vinyl')">
-          <i class="fa-solid fa-record-vinyl"></i>
-          <span class="nav-label">Βινύλια</span>
-          <span class="nav-count" id="nav-count-vinyl">0/0</span>
-        </button>
-        <button class="nav-item" data-collection="games" onclick="switchCollection('games')">
-          <i class="fa-solid fa-gamepad"></i>
-          <span class="nav-label">Παιχνίδια</span>
-          <span class="nav-count" id="nav-count-games">0/0</span>
-        </button>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <!-- Rendered dynamically by app.js -->
       </nav>
+
+      <button class="add-collection-btn" onclick="openNewCollectionModal()">
+        <i class="fa-solid fa-plus"></i>
+        <span>Νέα Συλλογή</span>
+      </button>
 
       <div class="sidebar-footer">
         <button class="btn" onclick="exportData()" title="Export Backup">
@@ -122,6 +113,9 @@
               <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Missing</button>
               <button class="filter-tab" data-filter="skip" onclick="setStatusFilter('skip')">Skip</button>
             </div>
+            <button class="btn accent-btn" onclick="openNewItemModal()" title="Προσθήκη δικού σου αντικειμένου">
+              <i class="fa-solid fa-plus"></i> <span>Προσθήκη</span>
+            </button>
           </div>
         </div>
 
@@ -135,7 +129,7 @@
     </main>
   </div>
 
-  <!-- Modal -->
+  <!-- Item Details Modal -->
   <div class="modal-backdrop" id="volume-modal">
     <div class="modal-window">
       <div class="modal-top">
@@ -166,7 +160,78 @@
       <span class="field-label">Notes</span>
       <textarea class="notes-input" id="modal-notes" placeholder="Price paid, condition, edition notes..."></textarea>
 
-      <button class="save-btn" onclick="saveModalData()">Save Changes</button>
+      <div class="modal-actions-row">
+        <button class="save-btn" onclick="saveModalData()">Save Changes</button>
+        <button class="delete-item-btn" id="delete-custom-item-btn" onclick="deleteCustomItem()" style="display: none;" title="Διαγραφή αντικειμένου">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Collection Modal -->
+  <div class="modal-backdrop" id="new-collection-modal">
+    <div class="modal-window">
+      <div class="modal-top">
+        <div class="modal-title">Νέα Προσωπική Συλλογή</div>
+        <button class="modal-close" onclick="closeNewCollectionModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <span class="field-label">Όνομα Συλλογής</span>
+      <input type="text" class="text-input" id="new-col-name" placeholder="π.χ. Φιγούρες, Βιβλία, Sneakers...">
+
+      <span class="field-label">Μονάδα Μέτρησης (π.χ. items, figures, books)</span>
+      <input type="text" class="text-input" id="new-col-unit" value="items" placeholder="items">
+
+      <span class="field-label">Εικονίδιο</span>
+      <div class="icon-picker" id="new-col-icons">
+        <button type="button" class="icon-choice active" data-icon="fa-layer-group"><i class="fa-solid fa-layer-group"></i></button>
+        <button type="button" class="icon-choice" data-icon="fa-box-open"><i class="fa-solid fa-box-open"></i></button>
+        <button type="button" class="icon-choice" data-icon="fa-book"><i class="fa-solid fa-book"></i></button>
+        <button type="button" class="icon-choice" data-icon="fa-compact-disc"><i class="fa-solid fa-compact-disc"></i></button>
+        <button type="button" class="icon-choice" data-icon="fa-robot"><i class="fa-solid fa-robot"></i></button>
+        <button type="button" class="icon-choice" data-icon="fa-star"><i class="fa-solid fa-star"></i></button>
+      </div>
+
+      <span class="field-label">Χρώμα</span>
+      <div class="color-picker" id="new-col-colors">
+        <button type="button" class="color-choice active" data-color="#10b981" style="background:#10b981;"></button>
+        <button type="button" class="color-choice" data-color="#f43f5e" style="background:#f43f5e;"></button>
+        <button type="button" class="color-choice" data-color="#a855f7" style="background:#a855f7;"></button>
+        <button type="button" class="color-choice" data-color="#38bdf8" style="background:#38bdf8;"></button>
+        <button type="button" class="color-choice" data-color="#f59e0b" style="background:#f59e0b;"></button>
+        <button type="button" class="color-choice" data-color="#ec4899" style="background:#ec4899;"></button>
+      </div>
+
+      <p class="privacy-hint"><i class="fa-solid fa-lock"></i> Αυτή η συλλογή αποθηκεύεται τοπικά στη συσκευή σου και φαίνεται μόνο σε εσένα.</p>
+
+      <button class="save-btn" onclick="createCustomCollection()">Δημιουργία Συλλογής</button>
+    </div>
+  </div>
+
+  <!-- New Item Modal -->
+  <div class="modal-backdrop" id="new-item-modal">
+    <div class="modal-window">
+      <div class="modal-top">
+        <div class="modal-title">Προσθήκη Αντικειμένου</div>
+        <button class="modal-close" onclick="closeNewItemModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <span class="field-label">Ενότητα / Κατηγορία</span>
+      <select class="text-input" id="new-item-category" onchange="toggleCustomCatInput(this.value)"></select>
+      <input type="text" class="text-input" id="new-item-custom-cat" placeholder="Όνομα νέας ενότητας (π.χ. My Customs)" style="display:none;">
+
+      <span class="field-label">Τίτλος Αντικειμένου</span>
+      <input type="text" class="text-input" id="new-item-title" placeholder="π.χ. Jotaro Kujo Super Action Statue">
+
+      <span class="field-label">Link Εικόνας Εξωφύλλου (προαιρετικό)</span>
+      <input type="text" class="text-input" id="new-item-cover" placeholder="https://...">
+
+      <button class="save-btn" onclick="createCustomItem()">Προσθήκη στη Συλλογή</button>
     </div>
   </div>
 
