@@ -13,6 +13,25 @@ function escapeHTML(str) {
   }[match]));
 }
 
+function updateSidebarBadges() {
+  Object.keys(collectionsConfig).forEach(key => {
+    const badge = document.getElementById(`nav-count-${key}`);
+    if (!badge) return;
+    let owned = 0;
+    let active = 0;
+    collectionsConfig[key].categories.forEach(cat => {
+      cat.volumes.forEach(vol => {
+        const status = userState[vol.id]?.status || 'missing';
+        if (status !== 'skip') {
+          active++;
+          if (status === 'owned') owned++;
+        }
+      });
+    });
+    badge.innerText = `${owned}/${active}`;
+  });
+}
+
 function switchCollection(key) {
   if (!collectionsConfig[key]) key = 'jojo';
   activeCollectionKey = key;
@@ -21,11 +40,15 @@ function switchCollection(key) {
   const cfg = collectionsConfig[key];
   document.body.className = `col-${key}`;
   document.title = `${cfg.name} — Collection Tracker`;
-  document.getElementById('collection-selector').value = key;
+  document.getElementById('sidebar-title').innerText = cfg.name;
   document.getElementById('brand-icon').innerHTML = `<path d="${cfg.svgPath}" />`;
   document.getElementById('unit-label-owned').innerText = cfg.unit;
   document.getElementById('footer-title').innerText = cfg.footer;
   document.getElementById('search-input').value = '';
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.collection === key);
+  });
   
   renderApp();
 }
@@ -279,6 +302,8 @@ function renderApp() {
   document.getElementById('wishlist-count').innerText = wishlistCount;
   document.getElementById('missing-count').innerText = missingCount;
   document.getElementById('skip-count').innerText = skipCount;
+
+  updateSidebarBadges();
 }
 
 document.getElementById('volume-modal').addEventListener('click', function(e) {

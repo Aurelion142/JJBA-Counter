@@ -28,19 +28,39 @@
 
   <div class="bg-layer"></div>
 
-  <header>
-    <div class="header-container">
-      <div class="brand">
+  <div class="app-layout">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
         <svg class="brand-icon" id="brand-icon" viewBox="0 0 100 100">
           <path d="M50 0 L63 35 L100 38 L72 63 L80 100 L50 79 L20 100 L28 63 L0 38 L37 35 Z" />
         </svg>
-        <select class="collection-switcher" id="collection-selector" onchange="switchCollection(this.value)" title="Switch Collection">
-          <option value="jojo">JJBA Counter</option>
-          <option value="vinyl">Vinyl Vault</option>
-          <option value="games">Game Library</option>
-        </select>
+        <div class="brand-text">
+          <span class="brand-title" id="sidebar-title">JJBA Counter</span>
+          <span class="brand-subtitle">Collection Archive</span>
+        </div>
       </div>
-      <div class="header-actions">
+
+      <div class="sidebar-section-label">Collections</div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-collection="jojo" onclick="switchCollection('jojo')">
+          <i class="fa-solid fa-book-open"></i>
+          <span class="nav-label">JoJo Manga</span>
+          <span class="nav-count" id="nav-count-jojo">0/0</span>
+        </button>
+        <button class="nav-item" data-collection="vinyl" onclick="switchCollection('vinyl')">
+          <i class="fa-solid fa-record-vinyl"></i>
+          <span class="nav-label">Βινύλια</span>
+          <span class="nav-count" id="nav-count-vinyl">0/0</span>
+        </button>
+        <button class="nav-item" data-collection="games" onclick="switchCollection('games')">
+          <i class="fa-solid fa-gamepad"></i>
+          <span class="nav-label">Παιχνίδια</span>
+          <span class="nav-count" id="nav-count-games">0/0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
         <button class="btn" onclick="exportData()" title="Export Backup">
           <i class="fa-solid fa-arrow-up-from-bracket"></i> <span>Backup</span>
         </button>
@@ -48,63 +68,71 @@
           <i class="fa-solid fa-arrow-down-to-bracket"></i> <span>Import</span>
         </button>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-header">
-          <span>Collection Progress</span>
-          <span id="total-count-text">0 / 0</span>
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Collection Progress</span>
+              <span id="total-count-text">0 / 0</span>
+            </div>
+            <div class="stat-value">
+              <span id="total-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="total-progress-bar"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header"><span>In Library</span></div>
+            <div class="stat-value" style="color: var(--status-owned);">
+              <span id="owned-count">0</span>
+              <span class="stat-sub" id="unit-label-owned">volumes</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header"><span>Wishlist, Missing & Skipped</span></div>
+            <div class="stat-value">
+              <span id="wishlist-count" style="color: var(--status-wish);">0</span>
+              <span class="stat-sub">wish /</span>
+              <span id="missing-count" style="color: var(--text-secondary);">0</span>
+              <span class="stat-sub">miss /</span>
+              <span id="skip-count" style="color: var(--text-muted);">0</span>
+              <span class="stat-sub">skip</span>
+            </div>
+          </div>
         </div>
-        <div class="stat-value">
-          <span id="total-percent">0%</span>
+
+        <div class="toolbar">
+          <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Search collection..." oninput="renderApp()">
+          </div>
+
+          <div class="controls-right">
+            <div class="segmented-filters">
+              <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">All</button>
+              <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">Owned</button>
+              <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">Wishlist</button>
+              <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Missing</button>
+              <button class="filter-tab" data-filter="skip" onclick="setStatusFilter('skip')">Skip</button>
+            </div>
+          </div>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="total-progress-bar"></div>
-        </div>
+
+        <div id="parts-container"></div>
+
+        <footer>
+          <p id="footer-title">JoJo's Bizarre Adventure Hardcover Tracker</p>
+          <p style="margin-top: 6px;"><a href="#" onclick="resetDataConfirmation()">Reset all data</a></p>
+        </footer>
       </div>
-
-      <div class="stat-card">
-        <div class="stat-header"><span>In Library</span></div>
-        <div class="stat-value" style="color: var(--status-owned);">
-          <span id="owned-count">0</span>
-          <span class="stat-sub" id="unit-label-owned">volumes</span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-header"><span>Wishlist, Missing & Skipped</span></div>
-        <div class="stat-value">
-          <span id="wishlist-count" style="color: var(--status-wish);">0</span>
-          <span class="stat-sub">wish /</span>
-          <span id="missing-count" style="color: var(--text-secondary);">0</span>
-          <span class="stat-sub">miss /</span>
-          <span id="skip-count" style="color: var(--text-muted);">0</span>
-          <span class="stat-sub">skip</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <div class="search-wrapper">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="search-input" placeholder="Search collection..." oninput="renderApp()">
-      </div>
-
-      <div class="controls-right">
-        <div class="segmented-filters">
-          <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">All</button>
-          <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">Owned</button>
-          <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">Wishlist</button>
-          <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Missing</button>
-          <button class="filter-tab" data-filter="skip" onclick="setStatusFilter('skip')">Skip</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="parts-container"></div>
+    </main>
   </div>
 
   <!-- Modal -->
@@ -141,11 +169,6 @@
       <button class="save-btn" onclick="saveModalData()">Save Changes</button>
     </div>
   </div>
-
-  <footer>
-    <p id="footer-title">JoJo's Bizarre Adventure Hardcover Tracker</p>
-    <p style="margin-top: 6px;"><a href="#" onclick="resetDataConfirmation()">Reset all data</a></p>
-  </footer>
 
   <!-- Data & Application Logic -->
   <script src="./data.js"></script>
