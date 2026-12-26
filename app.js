@@ -1,8 +1,9 @@
-let activeCollectionKey = 'jojo';
+let activeCollectionKey = 'home';
 let userState = {};
 let customCollections = {}; // Stored locally per user/browser
 let currentFilter = 'all';
 let selectedVolumeId = null;
+let uploadedCoverDataUrl = '';
 
 function escapeHTML(str) {
   return String(str).replace(/[&<>"']/g, match => ({
@@ -27,11 +28,9 @@ function getAllCollections() {
     };
   });
 
-  // Merge user-created collections and user-added items
   Object.keys(customCollections).forEach(key => {
     const customCol = customCollections[key];
     if (merged[key]) {
-      // Custom categories/items added inside a built-in collection
       customCol.categories.forEach(cCat => {
         const existingCat = merged[key].categories.find(c => c.id === cCat.id);
         if (existingCat) {
@@ -41,7 +40,6 @@ function getAllCollections() {
         }
       });
     } else {
-      // Standalone custom collection created by this user
       merged[key] = {
         ...customCol,
         isCustom: true
@@ -52,45 +50,60 @@ function getAllCollections() {
   return merged;
 }
 
+function getCollectionStats(col) {
+  let owned = 0;
+  let wishlist = 0;
+  let missing = 0;
+  let skip = 0;
+  let active = 0;
+
+  col.categories.forEach(cat => {
+    cat.volumes.forEach(vol => {
+      const status = userState[vol.id]?.status || 'missing';
+      if (status === 'skip') {
+        skip++;
+      } else {
+        active++;
+        if (status === 'owned') owned++;
+        else if (status === 'wishlist') wishlist++;
+        else missing++;
+      }
+    });
+  });
+
+  const percent = active > 0 ? Math.round((owned / active) * 100) : 0;
+  return { owned, wishlist, missing, skip, active, percent };
+}
+
 function renderSidebarNav() {
   const allCols = getAllCollections();
   const nav = document.getElementById('sidebar-nav');
   if (!nav) return;
 
-  const builtInLabels = {
-    jojo: 'JoJo Manga',
-    vinyl: 'Βινύλια',
-    games: 'Παιχνίδια'
-  };
+  const homeActive = activeCollectionKey === 'home' ? 'active' : '';
+  let html = `
+    <button class="nav-item ${homeActive}" data-collection="home" onclick="switchCollection('home')">
+      <i class="fa-solid fa-house"></i>
+      <span class="nav-label">Home</span>
+    </button>
+    <div class="nav-divider"></div>
+  `;
 
-  let html = '';
   Object.keys(allCols).forEach(key => {
     const col = allCols[key];
-    let owned = 0;
-    let active = 0;
-
-    col.categories.forEach(cat => {
-      cat.volumes.forEach(vol => {
-        const status = userState[vol.id]?.status || 'missing';
-        if (status !== 'skip') {
-          active++;
-          if (status === 'owned') owned++;
-        }
-      });
-    });
-
+    const stats = getCollectionStats(col);
     const isActive = key === activeCollectionKey ? 'active' : '';
-    const label = builtInLabels[key] || col.name;
+    const label = col.navLabel || col.name;
     const icon = col.fallbackIcon || 'fa-layer-group';
     const deleteBtn = col.isCustom
-      ? `<span class="nav-del" onclick="deleteCustomCollection(event, '${key}')" title="Διαγραφή συλλογής"><i class="fa-solid fa-xmark"></i></span>`
+      ? `<span class="nav-del" onclick="deleteCustomCollection(event, '${key}')" title="Delete collection"><i class="fa-solid fa-xmark"></i></span>`
       : '';
 
     html += `
       <button class="nav-item ${isActive}" data-collection="${key}" onclick="switchCollection('${key}')">
         <i class="fa-solid ${icon}"></i>
         <span class="nav-label">${escapeHTML(label)}</span>
-        <span class="nav-count">${owned}/${active}</span>
+        <span class="nav-count">${stats.owned}/${stats.active}</span>
         ${deleteBtn}
       </button>
     `;
@@ -101,10 +114,33 @@ function renderSidebarNav() {
 
 function switchCollection(key) {
   const allCols = getAllCollections();
-  if (!allCols[key]) key = 'jojo';
+  if (key !== 'home' && !allCols[key]) key = 'home';
   activeCollectionKey = key;
   localStorage.setItem('archive_active_collection', key);
-  
+
+  const homeView = document.getElementById('home-view');
+  const colView = document.getElementById('collection-view');
+
+  if (key === 'home') {
+    document.body.className = 'col-home';
+    document.documentElement.style.removeProperty('--accent');
+    document.documentElement.style.removeProperty('--accent-soft');
+    document.documentElement.style.removeProperty('--icon-color');
+
+    document.title = 'Archive Hub — Collection Tracker';
+    document.getElementById('sidebar-title').innerText = 'Archive Hub';
+    document.getElementById('brand-icon').innerHTML = `<path d="M50 0 L63 35 L100 38 L72 63 L80 100 L50 79 L20 100 L28 63 L0 38 L37 35 Z" />`;
+    document.getElementById('footer-title').innerText = 'Personal Collection Archive';
+
+    homeView.style.display = 'block';
+    colView.style.display = 'none';
+    renderHome();
+    return;
+  }
+
+  homeView.style.display = 'none';
+  colView.style.display = 'block';
+
   const cfg = allCols[key];
   document.body.className = `col-${key}`;
 
@@ -128,16 +164,151 @@ function switchCollection(key) {
   renderApp();
 }
 
-function handleImageError(imgElement, itemNumber) {
+function renderHome() {
   const allCols = getAllCollections();
-  const cfg = allCols[activeCollectionKey];
+  const grid = document.getElementById('home-collections-grid');
+
+  const builtInColors = {
+    jojo: '#c084fc',
+    vinyl: '#f59e0b',
+    games: '#38bdf8',
+    books: '#10b981',
+    funko: '#ec4899',
+    figures: '#a855f7'
+  };
+
+  let totalOwned = 0;
+  let totalActive = 0;
+  let totalWishlist = 0;
+  let totalMissing = 0;
+  let cardsHTML = '';
+
+  Object.keys(allCols).forEach(key => {
+    const col = allCols[key];
+    const stats = getCollectionStats(col);
+    totalOwned += stats.owned;
+    totalActive += stats.active;
+    totalWishlist += stats.wishlist;
+    totalMissing += stats.missing;
+
+    const accent = col.customColor || builtInColors[key] || '#c084fc';
+    const icon = col.fallbackIcon || 'fa-layer-group';
+
+    cardsHTML += `
+      <div class="home-col-card" onclick="switchCollection('${key}')">
+        <div class="home-col-top">
+          <div class="home-col-icon" style="color: ${accent}; background: ${accent}20;">
+            <i class="fa-solid ${icon}"></i>
+          </div>
+          <div class="home-col-info">
+            <div class="home-col-name">${escapeHTML(col.name)}</div>
+            <div class="home-col-sub">${stats.owned} / ${stats.active} ${escapeHTML(col.unit || 'items')}</div>
+          </div>
+          <div class="home-col-pct" style="color: ${accent};">${stats.percent}%</div>
+        </div>
+        <div class="progress-track" style="margin-top: 2px;">
+          <div class="progress-fill" style="width: ${stats.percent}%; background: ${accent};"></div>
+        </div>
+      </div>
+    `;
+  });
+
+  const overallPercent = totalActive > 0 ? Math.round((totalOwned / totalActive) * 100) : 0;
+  document.getElementById('home-total-percent').innerText = `${overallPercent}%`;
+  document.getElementById('home-total-text').innerText = `${totalOwned} / ${totalActive} items`;
+  document.getElementById('home-progress-bar').style.width = `${overallPercent}%`;
+  document.getElementById('home-owned-count').innerText = totalOwned;
+  document.getElementById('home-wishlist-count').innerText = totalWishlist;
+  document.getElementById('home-missing-count').innerText = totalMissing;
+
+  grid.innerHTML = cardsHTML;
+  renderSidebarNav();
+}
+
+/* Auto-fetch missing covers via free APIs (iTunes for CDs/Vinyls, Open Library for Books) */
+async function fetchAutoCover(imgElement, colKey, rawTitle, artistOrPart, itemNumber) {
+  const cacheKey = `autocover_${colKey}_${rawTitle}`;
+  const cachedUrl = localStorage.getItem(cacheKey);
+  if (cachedUrl) {
+    imgElement.src = cachedUrl;
+    return;
+  }
+
+  try {
+    let foundUrl = null;
+
+    if (colKey === 'vinyl') {
+      const cleanTitle = rawTitle.replace(/\(.*?\)/g, '').trim();
+      const query = artistOrPart && !cleanTitle.includes('-')
+        ? `${artistOrPart} ${cleanTitle}`
+        : cleanTitle;
+      const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=1`);
+      const data = await res.json();
+      if (data.results && data.results.length > 0 && data.results[0].artworkUrl100) {
+        foundUrl = data.results[0].artworkUrl100.replace('100x100bb', '600x600bb');
+      }
+    } else if (colKey === 'books') {
+      const cleanTitle = rawTitle.replace(/\(.*?\)/g, '').trim();
+      const res = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(cleanTitle)}&limit=1`);
+      const data = await res.json();
+      if (data.docs && data.docs.length > 0 && data.docs[0].cover_i) {
+        foundUrl = `https://covers.openlibrary.org/b/id/${data.docs[0].cover_i}-L.jpg`;
+      }
+    }
+
+    if (foundUrl) {
+      localStorage.setItem(cacheKey, foundUrl);
+      imgElement.src = foundUrl;
+      return;
+    }
+  } catch (err) {
+    // Fallback below if network or API fails
+  }
+
+  showFallbackIcon(imgElement, colKey, itemNumber);
+}
+
+function showFallbackIcon(imgElement, colKey, itemNumber) {
+  const allCols = getAllCollections();
+  const cfg = allCols[colKey] || {};
   const container = imgElement.parentElement;
+  if (!container) return;
   container.innerHTML = `
     <div class="cover-fallback">
       <i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i>
       <span>${cfg.itemPrefix || '#'} ${itemNumber}</span>
     </div>
   `;
+}
+
+function handleImageError(imgElement, itemNumber) {
+  // 1. Auto-try .jpeg <-> .jpg
+  if (!imgElement.dataset.retried) {
+    imgElement.dataset.retried = 'true';
+    const src = imgElement.getAttribute('src') || '';
+    if (src.endsWith('.jpg')) {
+      imgElement.src = src.replace(/\.jpg$/i, '.jpeg');
+      return;
+    } else if (src.endsWith('.jpeg')) {
+      imgElement.src = src.replace(/\.jpeg$/i, '.jpg');
+      return;
+    }
+  }
+
+  // 2. If missing locally, auto-fetch online for CDs/Vinyls & Books
+  if (!imgElement.dataset.autoFetched) {
+    imgElement.dataset.autoFetched = 'true';
+    const colKey = activeCollectionKey;
+    const rawTitle = imgElement.getAttribute('alt') || '';
+    const artistOrPart = imgElement.dataset.group || '';
+    if (colKey === 'vinyl' || colKey === 'books') {
+      fetchAutoCover(imgElement, colKey, rawTitle, artistOrPart, itemNumber);
+      return;
+    }
+  }
+
+  // 3. Final fallback icon
+  showFallbackIcon(imgElement, activeCollectionKey, itemNumber);
 }
 
 function loadState() {
@@ -149,14 +320,22 @@ function loadState() {
   if (savedCustom) {
     try { customCollections = JSON.parse(savedCustom); } catch(e) { customCollections = {}; }
   }
-  const savedCol = localStorage.getItem('archive_active_collection') || 'jojo';
+  const savedCol = localStorage.getItem('archive_active_collection') || 'home';
   switchCollection(savedCol);
 }
 
 function saveState() {
-  localStorage.setItem('jojo_manga_collection', JSON.stringify(userState));
-  localStorage.setItem('archive_custom_collections', JSON.stringify(customCollections));
-  renderApp();
+  try {
+    localStorage.setItem('jojo_manga_collection', JSON.stringify(userState));
+    localStorage.setItem('archive_custom_collections', JSON.stringify(customCollections));
+  } catch (e) {
+    alert('Browser storage limit reached. Try using smaller images or image URLs.');
+  }
+  if (activeCollectionKey === 'home') {
+    renderHome();
+  } else {
+    renderApp();
+  }
 }
 
 window.setStatusFilter = function(filter) {
@@ -182,6 +361,8 @@ window.openModal = function(volId) {
   selectedVolumeId = volId;
   const allCols = getAllCollections();
   const cfg = allCols[activeCollectionKey];
+  if (!cfg) return;
+
   let volObj = null;
   let partObj = null;
 
@@ -203,7 +384,6 @@ window.openModal = function(volId) {
     btn.classList.toggle('active', btn.dataset.status === status);
   });
 
-  // Show delete button only for user-created items
   const delBtn = document.getElementById('delete-custom-item-btn');
   delBtn.style.display = volObj.isCustom ? 'inline-flex' : 'none';
 
@@ -219,7 +399,7 @@ window.openModal = function(volId) {
     const cleanTitle = volObj.title.split('(')[0].trim();
     const artistPrefix = (partObj.id === 1 || partObj.id === 2 || partObj.id === 4) ? `${partObj.title} ` : '';
     amazonSearch = `${artistPrefix}${cleanTitle} Vinyl`;
-    skroutzSearch = `${artistPrefix}${cleanTitle} Βινύλιο`;
+    skroutzSearch = `${artistPrefix}${cleanTitle} Vinyl`;
   }
 
   document.getElementById('amazon-link').href = `https://www.amazon.de/s?k=${encodeURIComponent(amazonSearch)}`;
@@ -251,7 +431,7 @@ window.saveModalData = function() {
   closeModal();
 };
 
-/* Custom Collections & Items Logic (Private to User's LocalStorage) */
+/* Custom Collections & Items Logic */
 window.openNewCollectionModal = function() {
   document.getElementById('new-col-name').value = '';
   document.getElementById('new-col-unit').value = 'items';
@@ -269,7 +449,7 @@ window.createCustomCollection = function() {
   const activeColorBtn = document.querySelector('#new-col-colors .color-choice.active');
 
   if (!name) {
-    alert('Γράψε ένα όνομα για τη συλλογή σου.');
+    alert('Please enter a name for your collection.');
     return;
   }
 
@@ -295,17 +475,19 @@ window.createCustomCollection = function() {
 
 window.deleteCustomCollection = function(e, colId) {
   e.stopPropagation();
-  if (!confirm('Να διαγραφεί αυτή η προσωπική συλλογή;')) return;
+  if (!confirm('Delete this personal collection?')) return;
   delete customCollections[colId];
   saveState();
   if (activeCollectionKey === colId) {
-    switchCollection('jojo');
+    switchCollection('home');
   }
 };
 
 window.openNewItemModal = function() {
   const allCols = getAllCollections();
   const cfg = allCols[activeCollectionKey];
+  if (!cfg) return;
+
   const select = document.getElementById('new-item-category');
   const customInput = document.getElementById('new-item-custom-cat');
 
@@ -313,7 +495,7 @@ window.openNewItemModal = function() {
   cfg.categories.forEach(cat => {
     optionsHTML += `<option value="${cat.id}">${escapeHTML(cat.title)}</option>`;
   });
-  optionsHTML += `<option value="__new__">+ Νέα ενότητα...</option>`;
+  optionsHTML += `<option value="__new__">+ New section...</option>`;
 
   select.innerHTML = optionsHTML;
   if (cfg.categories.length === 0) {
@@ -326,6 +508,10 @@ window.openNewItemModal = function() {
   customInput.value = '';
   document.getElementById('new-item-title').value = '';
   document.getElementById('new-item-cover').value = '';
+  document.getElementById('new-item-file').value = '';
+  document.getElementById('cover-preview-thumb').style.display = 'none';
+  document.getElementById('upload-file-label').innerText = 'Drag & drop image here or click to browse';
+  uploadedCoverDataUrl = '';
   document.getElementById('new-item-modal').classList.add('open');
 };
 
@@ -337,19 +523,112 @@ window.toggleCustomCatInput = function(val) {
   document.getElementById('new-item-custom-cat').style.display = val === '__new__' ? 'block' : 'none';
 };
 
+function processImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    alert('Please drop a valid image file.');
+    return;
+  }
+
+  document.getElementById('upload-file-label').innerText = file.name;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const maxWidth = 420;
+      const scale = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      uploadedCoverDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+      const thumb = document.getElementById('cover-preview-thumb');
+      thumb.src = uploadedCoverDataUrl;
+      thumb.style.display = 'block';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+window.handleCustomCoverFile = function(input) {
+  if (input.files && input.files[0]) {
+    processImageFile(input.files[0]);
+  }
+};
+
+window.handleCoverUrlPreview = function(url) {
+  const thumb = document.getElementById('cover-preview-thumb');
+  const trimmed = url.trim();
+  if (trimmed) {
+    uploadedCoverDataUrl = '';
+    thumb.src = trimmed;
+    thumb.style.display = 'block';
+    thumb.onerror = () => { thumb.style.display = 'none'; };
+  } else if (!uploadedCoverDataUrl) {
+    thumb.style.display = 'none';
+  }
+};
+
+// Drag & Drop events for the Cover Dropzone
+const dropzone = document.getElementById('cover-dropzone');
+if (dropzone) {
+  ['dragenter', 'dragover'].forEach(evtName => {
+    dropzone.addEventListener(evtName, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add('dragover');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(evtName => {
+    dropzone.addEventListener(evtName, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove('dragover');
+    });
+  });
+
+  dropzone.addEventListener('drop', e => {
+    const dt = e.dataTransfer;
+    if (dt.files && dt.files.length > 0) {
+      processImageFile(dt.files[0]);
+    } else {
+      const htmlData = dt.getData('text/html');
+      const urlData = dt.getData('text/uri-list') || dt.getData('text/plain');
+      let extractedUrl = urlData;
+
+      if (htmlData) {
+        const match = htmlData.match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (match && match[1]) extractedUrl = match[1];
+      }
+
+      if (extractedUrl && extractedUrl.startsWith('http')) {
+        document.getElementById('new-item-cover').value = extractedUrl;
+        handleCoverUrlPreview(extractedUrl);
+        document.getElementById('upload-file-label').innerText = 'Image loaded from web';
+      }
+    }
+  });
+}
+
 window.createCustomItem = function() {
   const catVal = document.getElementById('new-item-category').value;
   const customCatName = document.getElementById('new-item-custom-cat').value.trim();
   const title = document.getElementById('new-item-title').value.trim();
-  const cover = document.getElementById('new-item-cover').value.trim();
+  const urlCover = document.getElementById('new-item-cover').value.trim();
+  const finalCover = uploadedCoverDataUrl || urlCover || '';
 
   if (!title) {
-    alert('Γράψε έναν τίτλο για το αντικείμενο.');
+    alert('Please enter an item title.');
     return;
   }
 
   if (catVal === '__new__' && !customCatName) {
-    alert('Γράψε όνομα για τη νέα ενότητα.');
+    alert('Please enter a name for the new section.');
     return;
   }
 
@@ -393,18 +672,19 @@ window.createCustomItem = function() {
     id: 'item-' + Date.now(),
     title,
     number: existingCount + 1,
-    cover: cover || '',
+    cover: finalCover,
     isCustom: true
   };
 
   localCat.volumes.push(newItem);
+  uploadedCoverDataUrl = '';
   saveState();
   closeNewItemModal();
 };
 
 window.deleteCustomItem = function() {
   if (!selectedVolumeId) return;
-  if (!confirm('Να διαγραφεί αυτό το αντικείμενο;')) return;
+  if (!confirm('Delete this custom item?')) return;
 
   Object.keys(customCollections).forEach(colKey => {
     customCollections[colKey].categories.forEach(cat => {
@@ -418,7 +698,7 @@ window.deleteCustomItem = function() {
   closeModal();
 };
 
-/* Export & Import (includes both statuses and user's custom collections) */
+/* Export & Import */
 window.exportData = function() {
   const payload = {
     userState,
@@ -465,13 +745,15 @@ window.resetDataConfirmation = function() {
     userState = {};
     customCollections = {};
     saveState();
-    switchCollection('jojo');
+    switchCollection('home');
   }
 };
 
 function renderApp() {
   const allCols = getAllCollections();
   const cfg = allCols[activeCollectionKey];
+  if (!cfg) return;
+
   const searchQuery = document.getElementById('search-input').value.toLowerCase();
   const partsContainer = document.getElementById('parts-container');
   partsContainer.innerHTML = '';
@@ -486,9 +768,9 @@ function renderApp() {
     partsContainer.innerHTML = `
       <div class="empty-state">
         <i class="fa-solid ${cfg.fallbackIcon || 'fa-layer-group'}"></i>
-        <p>Η συλλογή <strong>${escapeHTML(cfg.name)}</strong> είναι ακόμα άδεια.</p>
+        <p>Your <strong>${escapeHTML(cfg.name)}</strong> collection is empty.</p>
         <button class="btn accent-btn" onclick="openNewItemModal()">
-          <i class="fa-solid fa-plus"></i> Προσθήκη πρώτου αντικειμένου
+          <i class="fa-solid fa-plus"></i> Add First Item
         </button>
       </div>
     `;
@@ -533,11 +815,15 @@ function renderApp() {
       const noteDot = trimmedNote ? `<span class="note-dot" title="${escapeHTML(trimmedNote)}"></span>` : '';
       const noteInline = trimmedNote ? `<div class="vol-note" title="${escapeHTML(trimmedNote)}">${escapeHTML(trimmedNote)}</div>` : '';
 
+      const coverContent = vol.cover
+        ? `<img src="${vol.cover}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" loading="lazy" onerror="handleImageError(this, ${vol.number})">`
+        : `<div class="cover-fallback"><i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i><span>${cfg.itemPrefix || '#'} ${vol.number}</span></div>`;
+
       volumesHTML += `
         <div class="vol-card status-${status}" onclick="openModal('${vol.id}')" oncontextmenu="quickToggleStatus(event, '${vol.id}')">
           <div class="cover-box">
             ${noteDot}
-            <img src="${vol.cover}" alt="${escapeHTML(vol.title)}" loading="lazy" onerror="handleImageError(this, ${vol.number})">
+            ${coverContent}
           </div>
           <div class="vol-meta">
             <div>
@@ -597,7 +883,6 @@ document.querySelectorAll('#new-col-colors .color-choice').forEach(btn => {
   });
 });
 
-// Close modals on backdrop click or Escape
 ['volume-modal', 'new-collection-modal', 'new-item-modal'].forEach(id => {
   document.getElementById(id).addEventListener('click', function(e) {
     if (e.target === this) this.classList.remove('open');
