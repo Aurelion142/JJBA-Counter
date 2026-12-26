@@ -228,7 +228,106 @@ function renderHome() {
   renderSidebarNav();
 }
 
-/* Auto-fetch missing covers with a queue to avoid API rate limits */
+/* Auto-fetch missing covers with a queue (iTunes, Open Library, Google Books, Jikan, Wikipedia) */
+function cleanBookQuery(rawTitle) {
+  return rawTitle
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/\bVolume III\b/gi, 'Volume 3')
+    .replace(/\bVolume II\b/gi, 'Volume 2')
+    .replace(/\bVolume I\b/gi, 'Volume 1')
+    .replace(/,\s*Vol\.\s*/gi, ' Vol ')
+    .replace(/[:\-–—]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
+  const cleanTitle = rawTitle.replace(/\(.*?\)/g, '').trim();
+
+  if (colKey === 'vinyl') {
+    let query = cleanTitle;
+    if (cleanTitle.includes(' - ')) {
+      query = cleanTitle.replace(' - ', ' ');
+    } else if (artistOrPart && !/metal|rock|hip-hop|essentials/i.test(artistOrPart)) {
+      query = `${artistOrPart} ${cleanTitle}`;
+    }
+
+    const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=3`);
+    if (res.ok) {
+      const data = await res.json();
+      const match = data.results && data.results.find(r => r.artworkUrl100);
+      if (match) return match.artworkUrl100.replace('100x100bb', '600x600bb');
+    }
+    return null;
+  }
+
+  if (colKey === 'books') {
+    const bookQuery = cleanBookQuery(rawTitle);
+
+    // 1. Open Library
+    const olRes = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(bookQuery)}&limit=3`);
+    if (olRes.ok) {
+      const olData = await olRes.json();
+      const match = olData.docs && olData.docs.find(d => d.cover_i);
+      if (match) return `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg`;
+    }
+
+    // 2. Google Books fallback (great for artbooks, guides & missing manga volumes)
+    const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(bookQuery)}&maxResults=3`);
+    if (gbRes.ok) {
+      const gbData = await gbRes.json();
+      const item = gbData.items && gbData.items.find(it =>
+        it.volumeInfo?.imageLinks?.thumbnail || it.volumeInfo?.imageLinks?.smallThumbnail
+      );
+      if (item) {
+        const thumb = item.volumeInfo.imageLinks.thumbnail || item.volumeInfo.imageLinks.smallThumbnail;
+        return thumb.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
+      }
+    }
+
+    // 3. Jikan fallback if manga
+    if (/manga/i.test(artistOrPart || '')) {
+      const mangaQuery = cleanTitle.replace(/,?\s*Vol\.?\s*\d+$/i, '').trim();
+      const jRes = await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(mangaQuery)}&limit=2`);
+      if (jRes.ok) {
+        const jData = await jRes.json();
+        const m = jData.data && jData.data.find(d => d.images?.jpg?.large_image_url || d.images?.jpg?.image_url);
+        if (m) return m.images.jpg.large_image_url || m.images.jpg.image_url;
+      }
+    }
+    return null;
+  }
+
+  if (colKey === 'jojo') {
+    const mangaQuery = cleanTitle.replace(/,?\s*Vol\.?\s*\d+$/i, '').replace(/\s*-\s*.*$/, '').trim();
+    const res = await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(mangaQuery)}&limit=3`);
+    if (res.ok) {
+      const data = await res.json();
+      const match = data.data && data.data.find(m => m.images?.jpg?.large_image_url || m.images?.jpg?.image_url);
+      if (match) return match.images.jpg.large_image_url || match.images.jpg.image_url;
+    }
+    return null;
+  }
+
+  if (colKey === 'games') {
+    const gameQuery = `${cleanTitle} video game`;
+    const res = await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(gameQuery)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&format=json&origin=*`
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const pages = data.query?.pages;
+      if (pages) {
+        const firstPage = Object.values(pages)[0];
+        if (firstPage?.thumbnail?.source) return firstPage.thumbnail.source;
+      }
+    }
+    return null;
+  }
+
+  return null;
+}
+
 function queueAutoCover(imgElement, colKey, rawTitle, artistOrPart, itemNumber) {
   const cacheKey = `autocover_${colKey}_${rawTitle}`;
   const cachedUrl = localStorage.getItem(cacheKey);
@@ -258,35 +357,7 @@ async function processCoverQueue() {
     }
 
     try {
-      let foundUrl = null;
-      const cleanTitle = rawTitle.replace(/\(.*?\)/g, '').trim();
-
-      if (colKey === 'vinyl') {
-        let query = cleanTitle;
-        if (cleanTitle.includes(' - ')) {
-          query = cleanTitle.replace(' - ', ' ');
-        } else if (artistOrPart && !/metal|rock|hip-hop|essentials/i.test(artistOrPart)) {
-          query = `${artistOrPart} ${cleanTitle}`;
-        }
-
-        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=3`);
-        if (res.ok) {
-          const data = await res.json();
-          const match = data.results && data.results.find(r => r.artworkUrl100);
-          if (match) {
-            foundUrl = match.artworkUrl100.replace('100x100bb', '600x600bb');
-          }
-        }
-      } else if (colKey === 'books') {
-        const res = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(cleanTitle)}&limit=3`);
-        if (res.ok) {
-          const data = await res.json();
-          const match = data.docs && data.docs.find(d => d.cover_i);
-          if (match) {
-            foundUrl = `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg`;
-          }
-        }
-      }
+      const foundUrl = await fetchCoverFromAPI(colKey, rawTitle, artistOrPart);
 
       if (foundUrl) {
         try { localStorage.setItem(cacheKey, foundUrl); } catch (e) {}
@@ -307,7 +378,8 @@ async function processCoverQueue() {
     }
 
     if (coverQueue.length > 0) {
-      await new Promise(r => setTimeout(r, 350));
+      const delay = colKey === 'jojo' ? 500 : 400;
+      await new Promise(r => setTimeout(r, delay));
     }
   }
 
@@ -328,10 +400,31 @@ function showFallbackIcon(imgElement, colKey, itemNumber) {
 }
 
 function handleImageError(imgElement, itemNumber) {
-  // 1. Auto-try .jpeg <-> .jpg
-  if (!imgElement.dataset.retried) {
+  const src = imgElement.getAttribute('src') || '';
+  const colKey = activeCollectionKey;
+  const rawTitle = imgElement.getAttribute('alt') || '';
+
+  // Custom user URL failed -> show fallback without overwriting
+  if (imgElement.dataset.customCover === 'true') {
+    console.warn('[CustomCover] Failed to load:', rawTitle, src);
+    showFallbackIcon(imgElement, colKey, itemNumber);
+    return;
+  }
+
+  // If a cached auto-cover URL failed, remove bad cache entry
+  if (imgElement.dataset.autoFetched === 'true') {
+    const cacheKey = `autocover_${colKey}_${rawTitle}`;
+    if (localStorage.getItem(cacheKey) === src) {
+      localStorage.removeItem(cacheKey);
+    }
+    showFallbackIcon(imgElement, colKey, itemNumber);
+    return;
+  }
+
+  // 1. Auto-try .jpeg <-> .jpg for local files only
+  const isLocal = !/^(https?:|data:)/i.test(src);
+  if (isLocal && !imgElement.dataset.retried) {
     imgElement.dataset.retried = 'true';
-    const src = imgElement.getAttribute('src') || '';
     if (/\.jpg$/i.test(src)) {
       imgElement.src = src.replace(/\.jpg$/i, '.jpeg');
       return;
@@ -341,20 +434,18 @@ function handleImageError(imgElement, itemNumber) {
     }
   }
 
-  // 2. If missing locally, queue online fetch for CDs/Vinyls & Books
+  // 2. If missing locally, queue online fetch (vinyl, books, jojo, games)
   if (!imgElement.dataset.autoFetched) {
     imgElement.dataset.autoFetched = 'true';
-    const colKey = activeCollectionKey;
-    const rawTitle = imgElement.getAttribute('alt') || '';
     const artistOrPart = imgElement.dataset.group || '';
-    if (colKey === 'vinyl' || colKey === 'books') {
+    if (colKey === 'vinyl' || colKey === 'books' || colKey === 'jojo' || colKey === 'games') {
       queueAutoCover(imgElement, colKey, rawTitle, artistOrPart, itemNumber);
       return;
     }
   }
 
   // 3. Final fallback icon
-  showFallbackIcon(imgElement, activeCollectionKey, itemNumber);
+  showFallbackIcon(imgElement, colKey, itemNumber);
 }
 
 function loadState() {
@@ -394,14 +485,52 @@ window.setStatusFilter = function(filter) {
 
 window.quickToggleStatus = function(e, volId) {
   e.preventDefault();
-  const current = userState[volId]?.status || 'missing';
-  const notes = userState[volId]?.notes || '';
+  const prev = userState[volId] || {};
+  const current = prev.status || 'missing';
   const order = ['missing', 'wishlist', 'owned', 'skip'];
   const next = order[(order.indexOf(current) + 1) % order.length];
 
-  userState[volId] = { status: next, notes };
+  userState[volId] = { ...prev, status: next, notes: prev.notes || '' };
   saveState();
 };
+
+function ensureModalCoverControls() {
+  if (document.getElementById('modal-cover-section')) return;
+  const actionsRow = document.querySelector('#volume-modal .modal-actions-row');
+  if (!actionsRow) return;
+
+  const wrapper = document.createElement('div');
+  wrapper.id = 'modal-cover-section';
+  wrapper.innerHTML = `
+    <span class="field-label">Cover Image URL (leave empty for local / auto)</span>
+    <div style="display:flex; gap:8px; margin-bottom:16px;">
+      <input type="text" class="text-input" id="modal-cover-url" placeholder="https://... (paste image URL)" style="margin-bottom:0; flex:1;">
+      <button type="button" class="btn" id="modal-cover-reset" title="Clear cover & retry auto-fetch">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+    </div>
+  `;
+  actionsRow.parentNode.insertBefore(wrapper, actionsRow);
+
+  document.getElementById('modal-cover-reset').addEventListener('click', () => {
+    document.getElementById('modal-cover-url').value = '';
+    if (!selectedVolumeId) return;
+    const allCols = getAllCollections();
+    const cfg = allCols[activeCollectionKey];
+    let volObj = null;
+    cfg?.categories.forEach(p => {
+      const f = p.volumes.find(v => v.id === selectedVolumeId);
+      if (f) volObj = f;
+    });
+    if (volObj) {
+      localStorage.removeItem(`autocover_${activeCollectionKey}_${volObj.title}`);
+    }
+    if (userState[selectedVolumeId]) {
+      delete userState[selectedVolumeId].customCover;
+    }
+    saveState();
+  });
+}
 
 window.openModal = function(volId) {
   selectedVolumeId = volId;
@@ -422,9 +551,12 @@ window.openModal = function(volId) {
 
   if (!volObj) return;
 
+  ensureModalCoverControls();
+
   document.getElementById('modal-vol-title').innerText = volObj.title;
   const status = userState[volId]?.status || 'missing';
   const notes = userState[volId]?.notes || '';
+  const customCover = userState[volId]?.customCover || '';
 
   document.querySelectorAll('.status-choice').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.status === status);
@@ -452,6 +584,7 @@ window.openModal = function(volId) {
   document.getElementById('skroutz-link').href = `https://www.google.com/search?q=${encodeURIComponent('site:skroutz.gr ' + skroutzSearch)}`;
 
   document.getElementById('modal-notes').value = notes;
+  document.getElementById('modal-cover-url').value = customCover;
   document.getElementById('volume-modal').classList.add('open');
 };
 
@@ -471,8 +604,13 @@ window.saveModalData = function() {
   const activeBtn = document.querySelector('.status-choice.active');
   const status = activeBtn ? activeBtn.dataset.status : 'missing';
   const notes = document.getElementById('modal-notes').value;
+  const coverInput = document.getElementById('modal-cover-url');
+  const customCover = coverInput ? coverInput.value.trim() : '';
 
-  userState[selectedVolumeId] = { status, notes };
+  const entry = { status, notes };
+  if (customCover) entry.customCover = customCover;
+
+  userState[selectedVolumeId] = entry;
   saveState();
   closeModal();
 };
@@ -832,6 +970,7 @@ function renderApp() {
       const volState = userState[vol.id] || { status: 'missing', notes: '' };
       const status = volState.status;
       const trimmedNote = (volState.notes || '').trim();
+      const customCover = (volState.customCover || '').trim();
 
       if (status === 'skip') {
         skipCount++;
@@ -861,8 +1000,10 @@ function renderApp() {
       const noteDot = trimmedNote ? `<span class="note-dot" title="${escapeHTML(trimmedNote)}"></span>` : '';
       const noteInline = trimmedNote ? `<div class="vol-note" title="${escapeHTML(trimmedNote)}">${escapeHTML(trimmedNote)}</div>` : '';
 
-      const coverContent = vol.cover
-        ? `<img src="${escapeHTML(vol.cover)}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" loading="lazy" onerror="handleImageError(this, ${vol.number})">`
+      const effectiveCover = customCover || vol.cover;
+      const customAttr = customCover ? 'data-custom-cover="true"' : '';
+      const coverContent = effectiveCover
+        ? `<img src="${escapeHTML(effectiveCover)}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" ${customAttr} loading="lazy" onerror="handleImageError(this, ${vol.number})">`
         : `<div class="cover-fallback"><i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i><span>${cfg.itemPrefix || '#'} ${vol.number}</span></div>`;
 
       volumesHTML += `
