@@ -251,14 +251,15 @@ const collectionsConfig = {
         volumes: [
           { id: "gm-fs1", title: "Demon's Souls (PS3)", number: 1, cover: "./covers/games/demons-souls-ps3.jpeg" },
           { id: "gm-fs2", title: "Demon's Souls Remake (PS5)", number: 2, cover: "./covers/games/demons-souls-ps5.jpeg" },
-          { id: "gm-fs3", title: "Dark Souls: Prepare to Die Edition (PS3)", number: 3, cover: "./covers/games/dark-souls-ps3.jpeg" },
-          { id: "gm-fs4", title: "Dark Souls Remastered (PS4)", number: 4, cover: "./covers/games/dark-souls-remastered.jpeg" },
-          { id: "gm-fs5", title: "Dark Souls II: Scholar of the First Sin (PS4)", number: 5, cover: "./covers/games/ds2-sotfs.jpeg" },
-          { id: "gm-fs6", title: "Dark Souls III: The Fire Fades Edition (PS4)", number: 6, cover: "./covers/games/ds3.jpeg" },
-          { id: "gm-fs7", title: "Bloodborne: Game of the Year Edition (PS4)", number: 7, cover: "./covers/games/bloodborne.jpeg" },
-          { id: "gm-fs8", title: "Sekiro: Shadows Die Twice (PS4)", number: 8, cover: "./covers/games/sekiro.jpeg" },
-          { id: "gm-fs9", title: "Elden Ring (PS5)", number: 9, cover: "./covers/games/elden-ring.jpeg" },
-          { id: "gm-fs10", title: "Elden Ring: Shadow of the Erdtree Edition (PS5)", number: 10, cover: "./covers/games/elden-ring-sote.jpeg" }
+          { id: "gm-fs3", title: "Dark Souls (PS3)", number: 3, cover: "./covers/games/ds1-ps3.jpeg" },
+          { id: "gm-fs4", title: "Dark Souls Remastered (PS4)", number: 4, cover: "./covers/games/ds1-ps4.jpeg" },
+          { id: "gm-fs5", title: "Dark Souls II (PS3)", number: 5, cover: "./covers/games/ds2-ps3.jpeg" },
+          { id: "gm-fs6", title: "Dark Souls II: Scholar of the First Sin (PS4)", number: 6, cover: "./covers/games/ds2-ps4.jpeg" },
+          { id: "gm-fs7", title: "Dark Souls III (PS4)", number: 7, cover: "./covers/games/ds3-ps4.jpeg" },
+          { id: "gm-fs8", title: "Bloodborne (PS4)", number: 8, cover: "./covers/games/bloodborne-ps4.jpeg" },
+          { id: "gm-fs9", title: "Sekiro: Shadows Die Twice (PS4)", number: 9, cover: "./covers/games/sekiro.jpeg" },
+          { id: "gm-fs10", title: "Elden Ring (PS5)", number: 10, cover: "./covers/games/elden-ring-ps5.jpeg" },
+          { id: "gm-fs11", title: "Elden Ring: Shadow of the Erdtree Edition (PS5)", number: 11, cover: "./covers/games/elden-ring-sote-ps5.jpeg" }
         ]
       },
       {
@@ -280,7 +281,7 @@ const collectionsConfig = {
         volumes: [
           { id: "gm-lb1", title: "LEGO Batman: The Videogame (PS2)", number: 1, cover: "./covers/games/lego-batman-1-ps2.jpeg" },
           { id: "gm-lb2", title: "LEGO Batman: The Videogame (PS3)", number: 2, cover: "./covers/games/lego-batman-1-ps3.jpeg" },
-          { id: "gm-lb3", title: "LEGO Batman 2: DC Super Heroes (PS3)", number: 3, cover: "./covers/games/lego-batman-2-ps3.jpeg" },
+          { id: "gm-lb3", title: "LEGO Batman 2: DC Super Heroes (PS2)", number: 3, cover: "./covers/games/lego-batman-2-ps2.jpeg" },
           { id: "gm-lb4", title: "LEGO Batman 3: Beyond Gotham (PS4)", number: 4, cover: "./covers/games/lego-batman-3-ps4.jpeg" }
         ]
       },
