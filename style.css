@@ -1043,3 +1043,131 @@ footer a:hover {
     font-size: 0.75rem;
   }
 }
+/* === Upgraded Home Screen UI === */
+#home-view {
+  animation: homeFadeIn 0.35s ease;
+}
+
+@keyframes homeFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#home-collections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.home-col-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.home-col-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--card-accent, #c084fc);
+  box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--card-accent, #c084fc) 45%, transparent);
+}
+
+.home-col-glow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--card-accent, #c084fc) 0%, transparent 70%);
+  opacity: 0.14;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.home-col-card:hover .home-col-glow {
+  opacity: 0.28;
+  transform: scale(1.15);
+}
+
+.home-col-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.home-col-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  color: var(--card-accent, #c084fc);
+  background: color-mix(in srgb, var(--card-accent, #c084fc) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #c084fc) 30%, transparent);
+  flex-shrink: 0;
+}
+
+.home-col-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-col-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-col-sub {
+  font-size: 0.82rem;
+  color: rgba(248, 250, 252, 0.62);
+  margin-top: 2px;
+}
+
+.home-col-pct {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--card-accent, #c084fc);
+}
+
+.home-col-meta {
+  display: flex;
+  gap: 14px;
+  margin-top: 16px;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  color: rgba(248, 250, 252, 0.65);
+  position: relative;
+  z-index: 1;
+}
+
+.home-col-meta i {
+  margin-right: 4px;
+  color: var(--card-accent, #c084fc);
+  opacity: 0.85;
+}
+
+.home-col-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}

@@ -208,19 +208,24 @@ function renderHome() {
     const icon = col.fallbackIcon || 'fa-layer-group';
 
     cardsHTML += `
-      <div class="home-col-card" onclick="switchCollection('${key}')">
+      <div class="home-col-card" style="--card-accent: ${accent};" onclick="switchCollection('${key}')">
+        <div class="home-col-glow"></div>
         <div class="home-col-top">
-          <div class="home-col-icon" style="color: ${accent}; background: ${accent}20;">
+          <div class="home-col-icon">
             <i class="fa-solid ${icon}"></i>
           </div>
           <div class="home-col-info">
             <div class="home-col-name">${escapeHTML(col.name)}</div>
-            <div class="home-col-sub">${stats.owned} / ${stats.active} ${escapeHTML(col.unit || 'items')}</div>
+            <div class="home-col-sub">${stats.owned} of ${stats.active} ${escapeHTML(col.unit || 'items')}</div>
           </div>
-          <div class="home-col-pct" style="color: ${accent};">${stats.percent}%</div>
+          <div class="home-col-pct">${stats.percent}%</div>
         </div>
-        <div class="progress-track" style="margin-top: 2px;">
-          <div class="progress-fill" style="width: ${stats.percent}%; background: ${accent};"></div>
+        <div class="home-col-meta">
+          <span><i class="fa-solid fa-star"></i> ${stats.wishlist} wish</span>
+          <span><i class="fa-solid fa-circle-dot"></i> ${stats.missing} left</span>
+        </div>
+        <div class="progress-track home-col-track">
+          <div class="progress-fill" style="width: ${stats.percent}%; background: linear-gradient(90deg, ${accent}, ${accent}cc);"></div>
         </div>
       </div>
     `;
@@ -289,7 +294,6 @@ async function fetchFromBooksAPIs(rawTitle) {
   const fromFull = await fetchFromOpenLibrary(fullQuery);
   if (fromFull) return fromFull;
 
-  // Retry Open Library with subtitle after "-" removed (helps long guide titles)
   const withoutSubtitle = rawTitle.replace(/\s*[-–—]\s*.*$/, '');
   const shortQuery = cleanBookQuery(withoutSubtitle);
   if (shortQuery && shortQuery !== fullQuery) {
@@ -297,7 +301,6 @@ async function fetchFromBooksAPIs(rawTitle) {
     if (fromShort) return fromShort;
   }
 
-  // Google Books fallback (circuit-breaker stops hammering on HTTP 429)
   if (!googleBooksUnavailable) {
     try {
       const gbRes = await fetchWithTimeout(
@@ -544,14 +547,12 @@ function handleImageError(imgElement, itemNumber) {
   const colKey = activeCollectionKey;
   const rawTitle = imgElement.getAttribute('alt') || '';
 
-  // Custom user URL failed -> show fallback without overwriting
   if (imgElement.dataset.customCover === 'true') {
     console.warn('[CustomCover] Failed to load:', rawTitle, src);
     showFallbackIcon(imgElement, colKey, itemNumber);
     return;
   }
 
-  // If a cached auto-cover URL failed, remove bad cache entry and skip re-fetching this session
   if (imgElement.dataset.autoFetched === 'true') {
     const cacheKey = `autocover_${colKey}_${rawTitle}`;
     if (localStorage.getItem(cacheKey) === src) {
@@ -562,7 +563,6 @@ function handleImageError(imgElement, itemNumber) {
     return;
   }
 
-  // 1. Auto-try .jpeg <-> .jpg for local files only
   const isLocal = !/^(https?:|data:)/i.test(src);
   if (isLocal && !imgElement.dataset.retried) {
     imgElement.dataset.retried = 'true';
@@ -575,7 +575,6 @@ function handleImageError(imgElement, itemNumber) {
     }
   }
 
-  // 2. If missing locally, queue online fetch (vinyl, books, jojo, games)
   if (!imgElement.dataset.autoFetched) {
     imgElement.dataset.autoFetched = 'true';
     const artistOrPart = imgElement.dataset.group || '';
@@ -585,7 +584,6 @@ function handleImageError(imgElement, itemNumber) {
     }
   }
 
-  // 3. Final fallback icon
   showFallbackIcon(imgElement, colKey, itemNumber);
 }
 
@@ -598,8 +596,8 @@ function loadState() {
   if (savedCustom) {
     try { customCollections = JSON.parse(savedCustom); } catch (e) { customCollections = {}; }
   }
-  const savedCol = localStorage.getItem('archive_active_collection') || 'home';
-  switchCollection(savedCol);
+  // Always open on Home Screen
+  switchCollection('home');
 }
 
 function saveState() {
@@ -806,9 +804,8 @@ window.deleteCustomCollection = function(e, colId) {
   if (!confirm('Delete this personal collection?')) return;
   delete customCollections[colId];
   saveState();
-  if (activeCollectionKey === colId) {
-    switchCollection('home');
-  }
+  // Always return to Home Screen after deleting a collection
+  switchCollection('home');
 };
 
 window.openNewItemModal = function() {
