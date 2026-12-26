@@ -7,6 +7,7 @@ let uploadedCoverDataUrl = '';
 
 const coverQueue = [];
 let isProcessingQueue = false;
+let jikanUnavailable = false;
 
 function escapeHTML(str) {
   return String(str).replace(/[&<>"']/g, match => ({
@@ -228,7 +229,17 @@ function renderHome() {
   renderSidebarNav();
 }
 
-/* Auto-fetch missing covers with a queue (iTunes, Open Library, Google Books, Jikan, Wikipedia) */
+/* Helper: fetch with timeout so slow/blocked APIs don't freeze the queue */
+async function fetchWithTimeout(url, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function cleanBookQuery(rawTitle) {
   return rawTitle
     .replace(/\(.*?\)/g, ' ')
@@ -241,6 +252,48 @@ function cleanBookQuery(rawTitle) {
     .trim();
 }
 
+function cleanGameQuery(rawTitle) {
+  return rawTitle
+    .replace(/\((PS[2-5]|PSP|PS Vita|Xbox[^)]*|PC|Switch)\)/gi, '')
+    .replace(/\(\s*(\d{4})\s*\/[^)]*\)/g, '($1)')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchFromBooksAPIs(bookQuery) {
+  try {
+    const olRes = await fetchWithTimeout(
+      `https://openlibrary.org/search.json?title=${encodeURIComponent(bookQuery)}&limit=3`,
+      5000
+    );
+    if (olRes.ok) {
+      const olData = await olRes.json();
+      const match = olData.docs && olData.docs.find(d => d.cover_i);
+      if (match) return `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg`;
+    }
+  } catch (e) {}
+
+  try {
+    const gbRes = await fetchWithTimeout(
+      `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(bookQuery)}&maxResults=3`,
+      5000
+    );
+    if (gbRes.ok) {
+      const gbData = await gbRes.json();
+      const item = gbData.items && gbData.items.find(it =>
+        it.volumeInfo?.imageLinks?.thumbnail || it.volumeInfo?.imageLinks?.smallThumbnail
+      );
+      if (item) {
+        const thumb = item.volumeInfo.imageLinks.thumbnail || item.volumeInfo.imageLinks.smallThumbnail;
+        return thumb.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
+      }
+    }
+  } catch (e) {}
+
+  return null;
+}
+
+/* Auto-fetch missing covers with a queue (iTunes, Open Library, Google Books, Jikan, Wikipedia) */
 async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
   const cleanTitle = rawTitle.replace(/\(.*?\)/g, '').trim();
 
@@ -252,7 +305,10 @@ async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
       query = `${artistOrPart} ${cleanTitle}`;
     }
 
-    const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=3`);
+    const res = await fetchWithTimeout(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=3`,
+      6000
+    );
     if (res.ok) {
       const data = await res.json();
       const match = data.results && data.results.find(r => r.artworkUrl100);
@@ -262,57 +318,53 @@ async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
   }
 
   if (colKey === 'books') {
-    const bookQuery = cleanBookQuery(rawTitle);
+    const fromBooks = await fetchFromBooksAPIs(cleanBookQuery(rawTitle));
+    if (fromBooks) return fromBooks;
 
-    // 1. Open Library
-    const olRes = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(bookQuery)}&limit=3`);
-    if (olRes.ok) {
-      const olData = await olRes.json();
-      const match = olData.docs && olData.docs.find(d => d.cover_i);
-      if (match) return `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg`;
-    }
-
-    // 2. Google Books fallback (great for artbooks, guides & missing manga volumes)
-    const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(bookQuery)}&maxResults=3`);
-    if (gbRes.ok) {
-      const gbData = await gbRes.json();
-      const item = gbData.items && gbData.items.find(it =>
-        it.volumeInfo?.imageLinks?.thumbnail || it.volumeInfo?.imageLinks?.smallThumbnail
-      );
-      if (item) {
-        const thumb = item.volumeInfo.imageLinks.thumbnail || item.volumeInfo.imageLinks.smallThumbnail;
-        return thumb.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
-      }
-    }
-
-    // 3. Jikan fallback if manga
-    if (/manga/i.test(artistOrPart || '')) {
-      const mangaQuery = cleanTitle.replace(/,?\s*Vol\.?\s*\d+$/i, '').trim();
-      const jRes = await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(mangaQuery)}&limit=2`);
-      if (jRes.ok) {
-        const jData = await jRes.json();
-        const m = jData.data && jData.data.find(d => d.images?.jpg?.large_image_url || d.images?.jpg?.image_url);
-        if (m) return m.images.jpg.large_image_url || m.images.jpg.image_url;
+    if (/manga/i.test(artistOrPart || '') && !jikanUnavailable) {
+      try {
+        const mangaQuery = cleanTitle.replace(/,?\s*Vol\.?\s*\d+$/i, '').trim();
+        const jRes = await fetchWithTimeout(
+          `https://api.jikan.moe/v4/manga?q=${encodeURIComponent(mangaQuery)}&limit=2`,
+          4000
+        );
+        if (jRes.ok) {
+          const jData = await jRes.json();
+          const m = jData.data && jData.data.find(d => d.images?.jpg?.large_image_url || d.images?.jpg?.image_url);
+          if (m) return m.images.jpg.large_image_url || m.images.jpg.image_url;
+        }
+      } catch (e) {
+        jikanUnavailable = true;
       }
     }
     return null;
   }
 
   if (colKey === 'jojo') {
-    const mangaQuery = cleanTitle.replace(/,?\s*Vol\.?\s*\d+$/i, '').replace(/\s*-\s*.*$/, '').trim();
-    const res = await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(mangaQuery)}&limit=3`);
-    if (res.ok) {
-      const data = await res.json();
-      const match = data.data && data.data.find(m => m.images?.jpg?.large_image_url || m.images?.jpg?.image_url);
-      if (match) return match.images.jpg.large_image_url || match.images.jpg.image_url;
+    if (!jikanUnavailable) {
+      try {
+        const mangaQuery = cleanTitle.replace(/,?\s*Vol\.?\s*\d+$/i, '').replace(/\s*-\s*.*$/, '').trim();
+        const res = await fetchWithTimeout(
+          `https://api.jikan.moe/v4/manga?q=${encodeURIComponent(mangaQuery)}&limit=3`,
+          4000
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const match = data.data && data.data.find(m => m.images?.jpg?.large_image_url || m.images?.jpg?.image_url);
+          if (match) return match.images.jpg.large_image_url || match.images.jpg.image_url;
+        }
+      } catch (e) {
+        jikanUnavailable = true;
+      }
     }
-    return null;
+    return await fetchFromBooksAPIs(cleanBookQuery(rawTitle));
   }
 
   if (colKey === 'games') {
-    const gameQuery = `${cleanTitle} video game`;
-    const res = await fetch(
-      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(gameQuery)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&format=json&origin=*`
+    const gameQuery = `${cleanGameQuery(rawTitle)} video game`;
+    const res = await fetchWithTimeout(
+      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(gameQuery)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&format=json&origin=*`,
+      5000
     );
     if (res.ok) {
       const data = await res.json();
