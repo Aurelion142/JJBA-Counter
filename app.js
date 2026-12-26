@@ -5,9 +5,11 @@ let currentFilter = 'all';
 let selectedVolumeId = null;
 let uploadedCoverDataUrl = '';
 
+const AUTO_FETCH_COLLECTIONS = ['vinyl', 'books', 'jojo', 'games'];
 const coverQueue = [];
 let isProcessingQueue = false;
 let jikanUnavailable = false;
+let autoCoverObserver = null;
 
 function escapeHTML(str) {
   return String(str).replace(/[&<>"']/g, match => ({
@@ -121,6 +123,11 @@ function switchCollection(key) {
   if (key !== 'home' && !allCols[key]) key = 'home';
   activeCollectionKey = key;
   localStorage.setItem('archive_active_collection', key);
+
+  if (autoCoverObserver) {
+    autoCoverObserver.disconnect();
+    autoCoverObserver = null;
+  }
 
   const homeView = document.getElementById('home-view');
   const colView = document.getElementById('collection-view');
@@ -380,15 +387,37 @@ async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
   return null;
 }
 
-function queueAutoCover(imgElement, colKey, rawTitle, artistOrPart, itemNumber) {
-  const cacheKey = `autocover_${colKey}_${rawTitle}`;
-  const cachedUrl = localStorage.getItem(cacheKey);
-  if (cachedUrl) {
-    imgElement.src = cachedUrl;
+function applyCoverUrl(targetElement, url, rawTitle, artistOrPart, itemNumber) {
+  if (!targetElement || !targetElement.isConnected) return;
+  if (targetElement.tagName === 'IMG') {
+    targetElement.src = url;
     return;
   }
 
-  coverQueue.push({ imgElement, colKey, rawTitle, artistOrPart, itemNumber, cacheKey });
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = rawTitle;
+  img.dataset.group = artistOrPart;
+  img.dataset.autoFetched = 'true';
+  img.loading = 'lazy';
+  img.onerror = function() {
+    handleImageError(img, itemNumber);
+  };
+  targetElement.replaceWith(img);
+}
+
+function queueAutoCover(targetElement, colKey, rawTitle, artistOrPart, itemNumber) {
+  if (!targetElement || targetElement.dataset.queued === 'true') return;
+  targetElement.dataset.queued = 'true';
+
+  const cacheKey = `autocover_${colKey}_${rawTitle}`;
+  const cachedUrl = localStorage.getItem(cacheKey);
+  if (cachedUrl) {
+    applyCoverUrl(targetElement, cachedUrl, rawTitle, artistOrPart, itemNumber);
+    return;
+  }
+
+  coverQueue.push({ targetElement, colKey, rawTitle, artistOrPart, itemNumber, cacheKey });
   if (!isProcessingQueue) {
     processCoverQueue();
   }
@@ -398,13 +427,13 @@ async function processCoverQueue() {
   isProcessingQueue = true;
 
   while (coverQueue.length > 0) {
-    const { imgElement, colKey, rawTitle, artistOrPart, itemNumber, cacheKey } = coverQueue.shift();
+    const { targetElement, colKey, rawTitle, artistOrPart, itemNumber, cacheKey } = coverQueue.shift();
 
-    if (!imgElement.isConnected) continue;
+    if (!targetElement.isConnected) continue;
 
     const cached = localStorage.getItem(cacheKey);
     if (cached) {
-      imgElement.src = cached;
+      applyCoverUrl(targetElement, cached, rawTitle, artistOrPart, itemNumber);
       continue;
     }
 
@@ -413,19 +442,17 @@ async function processCoverQueue() {
 
       if (foundUrl) {
         try { localStorage.setItem(cacheKey, foundUrl); } catch (e) {}
-        if (imgElement.isConnected) {
-          imgElement.src = foundUrl;
-        }
+        applyCoverUrl(targetElement, foundUrl, rawTitle, artistOrPart, itemNumber);
       } else {
         console.warn('[AutoCover] Not found:', colKey, rawTitle);
-        if (imgElement.isConnected) {
-          showFallbackIcon(imgElement, colKey, itemNumber);
+        if (targetElement.isConnected && targetElement.tagName === 'IMG') {
+          showFallbackIcon(targetElement, colKey, itemNumber);
         }
       }
     } catch (err) {
       console.warn('[AutoCover] Request error:', colKey, rawTitle, err);
-      if (imgElement.isConnected) {
-        showFallbackIcon(imgElement, colKey, itemNumber);
+      if (targetElement.isConnected && targetElement.tagName === 'IMG') {
+        showFallbackIcon(targetElement, colKey, itemNumber);
       }
     }
 
@@ -436,6 +463,34 @@ async function processCoverQueue() {
   }
 
   isProcessingQueue = false;
+}
+
+function observePendingAutoCovers() {
+  if (autoCoverObserver) {
+    autoCoverObserver.disconnect();
+    autoCoverObserver = null;
+  }
+
+  const targets = document.querySelectorAll('#parts-container .cover-fallback[data-auto-title]');
+  if (targets.length === 0) return;
+
+  const colKey = activeCollectionKey;
+  if ('IntersectionObserver' in window) {
+    autoCoverObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        autoCoverObserver.unobserve(el);
+        queueAutoCover(el, colKey, el.dataset.autoTitle, el.dataset.autoGroup || '', el.dataset.autoNum || '');
+      });
+    }, { rootMargin: '150px' });
+
+    targets.forEach(el => autoCoverObserver.observe(el));
+  } else {
+    targets.forEach(el => {
+      queueAutoCover(el, colKey, el.dataset.autoTitle, el.dataset.autoGroup || '', el.dataset.autoNum || '');
+    });
+  }
 }
 
 function showFallbackIcon(imgElement, colKey, itemNumber) {
@@ -490,7 +545,7 @@ function handleImageError(imgElement, itemNumber) {
   if (!imgElement.dataset.autoFetched) {
     imgElement.dataset.autoFetched = 'true';
     const artistOrPart = imgElement.dataset.group || '';
-    if (colKey === 'vinyl' || colKey === 'books' || colKey === 'jojo' || colKey === 'games') {
+    if (AUTO_FETCH_COLLECTIONS.includes(colKey)) {
       queueAutoCover(imgElement, colKey, rawTitle, artistOrPart, itemNumber);
       return;
     }
@@ -986,6 +1041,11 @@ window.resetDataConfirmation = function() {
 };
 
 function renderApp() {
+  if (autoCoverObserver) {
+    autoCoverObserver.disconnect();
+    autoCoverObserver = null;
+  }
+
   const allCols = getAllCollections();
   const cfg = allCols[activeCollectionKey];
   if (!cfg) return;
@@ -1053,10 +1113,21 @@ function renderApp() {
       const noteInline = trimmedNote ? `<div class="vol-note" title="${escapeHTML(trimmedNote)}">${escapeHTML(trimmedNote)}</div>` : '';
 
       const effectiveCover = customCover || vol.cover;
-      const customAttr = customCover ? 'data-custom-cover="true"' : '';
-      const coverContent = effectiveCover
-        ? `<img src="${escapeHTML(effectiveCover)}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" ${customAttr} loading="lazy" onerror="handleImageError(this, ${vol.number})">`
-        : `<div class="cover-fallback"><i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i><span>${cfg.itemPrefix || '#'} ${vol.number}</span></div>`;
+      let coverContent = '';
+
+      if (effectiveCover) {
+        const customAttr = customCover ? 'data-custom-cover="true"' : '';
+        coverContent = `<img src="${escapeHTML(effectiveCover)}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" ${customAttr} loading="lazy" onerror="handleImageError(this, ${vol.number})">`;
+      } else if (AUTO_FETCH_COLLECTIONS.includes(activeCollectionKey)) {
+        const cachedAuto = localStorage.getItem(`autocover_${activeCollectionKey}_${vol.title}`);
+        if (cachedAuto) {
+          coverContent = `<img src="${escapeHTML(cachedAuto)}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" data-auto-fetched="true" loading="lazy" onerror="handleImageError(this, ${vol.number})">`;
+        } else {
+          coverContent = `<div class="cover-fallback" data-auto-title="${escapeHTML(vol.title)}" data-auto-group="${escapeHTML(part.title)}" data-auto-num="${vol.number}"><i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i><span>${cfg.itemPrefix || '#'} ${vol.number}</span></div>`;
+        }
+      } else {
+        coverContent = `<div class="cover-fallback"><i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i><span>${cfg.itemPrefix || '#'} ${vol.number}</span></div>`;
+      }
 
       volumesHTML += `
         <div class="vol-card status-${status}" onclick="openModal('${vol.id}')" oncontextmenu="quickToggleStatus(event, '${vol.id}')">
@@ -1105,6 +1176,7 @@ function renderApp() {
   document.getElementById('skip-count').innerText = skipCount;
 
   renderSidebarNav();
+  observePendingAutoCovers();
 }
 
 // Icon & Color pickers inside New Collection Modal
