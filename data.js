@@ -13,9 +13,9 @@ const collectionsConfig = {
         title: "Part 1: Phantom Blood (Hardcover)",
         color: "#ef4444",
         volumes: [
-          { id: "p1-v1", title: "Vol. 1 - Jonathan Joestar", number: 1, cover: "./covers/p1-v1.jpg" },
-          { id: "p1-v2", title: "Vol. 2 - Bloodline", number: 2, cover: "./covers/p1-v2.jpg" },
-          { id: "p1-v3", title: "Vol. 3 - The Final Ripple", number: 3, cover: "./covers/p1-v3.jpg" }
+          { id: "p1-v1", title: "Vol. 1 - Jonathan Joestar", number: 1, cover: "./covers/p1-v1.jpeg" },
+          { id: "p1-v2", title: "Vol. 2 - Bloodline", number: 2, cover: "./covers/p1-v2.jpeg" },
+          { id: "p1-v3", title: "Vol. 3 - The Final Ripple", number: 3, cover: "./covers/p1-v3.jpeg" }
         ]
       },
       {
@@ -23,10 +23,10 @@ const collectionsConfig = {
         title: "Part 2: Battle Tendency (Hardcover)",
         color: "#10b981",
         volumes: [
-          { id: "p2-v1", title: "Vol. 1 - Joseph Joestar", number: 1, cover: "./covers/p2-v1.jpg" },
-          { id: "p2-v2", title: "Vol. 2 - Caesar Zeppeli", number: 2, cover: "./covers/p2-v2.jpg" },
-          { id: "p2-v3", title: "Vol. 3 - Pillar Men", number: 3, cover: "./covers/p2-v3.jpg" },
-          { id: "p2-v4", title: "Vol. 4 - Ultimate Being", number: 4, cover: "./covers/p2-v4.jpg" }
+          { id: "p2-v1", title: "Vol. 1 - Joseph Joestar", number: 1, cover: "./covers/p2-v1.jpeg" },
+          { id: "p2-v2", title: "Vol. 2 - Caesar Zeppeli", number: 2, cover: "./covers/p2-v2.jpeg" },
+          { id: "p2-v3", title: "Vol. 3 - Pillar Men", number: 3, cover: "./covers/p2-v3.jpeg" },
+          { id: "p2-v4", title: "Vol. 4 - Ultimate Being", number: 4, cover: "./covers/p2-v4.jpeg" }
         ]
       },
       {
@@ -34,16 +34,16 @@ const collectionsConfig = {
         title: "Part 3: Stardust Crusaders (Hardcover)",
         color: "#6366f1",
         volumes: [
-          { id: "p3-v1", title: "Vol. 1 - Jotaro Kujo", number: 1, cover: "./covers/p3-v1.jpg" },
-          { id: "p3-v2", title: "Vol. 2 - Noriaki Kakyoin", number: 2, cover: "./covers/p3-v2.jpg" },
-          { id: "p3-v3", title: "Vol. 3 - Jean Pierre Polnareff", number: 3, cover: "./covers/p3-v3.jpg" },
-          { id: "p3-v4", title: "Vol. 4 - Hol Horse", number: 4, cover: "./covers/p3-v4.jpg" },
-          { id: "p3-v5", title: "Vol. 5 - Enya the Hag", number: 5, cover: "./covers/p3-v5.jpg" },
-          { id: "p3-v6", title: "Vol. 6 - Judgment", number: 6, cover: "./covers/p3-v6.jpg" },
-          { id: "p3-v7", title: "Vol. 7 - Iggy", number: 7, cover: "./covers/p3-v7.jpg" },
-          { id: "p3-v8", title: "Vol. 8 - D'Arby the Gambler", number: 8, cover: "./covers/p3-v8.jpg" },
-          { id: "p3-v9", title: "Vol. 9 - Vanilla Ice", number: 9, cover: "./covers/p3-v9.jpg" },
-          { id: "p3-v10", title: "Vol. 10 - DIO's World", number: 10, cover: "./covers/p3-v10.jpg" }
+          { id: "p3-v1", title: "Vol. 1 - Jotaro Kujo", number: 1, cover: "./covers/p3-v1.jpeg" },
+          { id: "p3-v2", title: "Vol. 2 - Noriaki Kakyoin", number: 2, cover: "./covers/p3-v2.jpeg" },
+          { id: "p3-v3", title: "Vol. 3 - Jean Pierre Polnareff", number: 3, cover: "./covers/p3-v3.jpeg" },
+          { id: "p3-v4", title: "Vol. 4 - Hol Horse", number: 4, cover: "./covers/p3-v4.jpeg" },
+          { id: "p3-v5", title: "Vol. 5 - Enya the Hag", number: 5, cover: "./covers/p3-v5.jpeg" },
+          { id: "p3-v6", title: "Vol. 6 - Judgment", number: 6, cover: "./covers/p3-v6.jpeg" },
+          { id: "p3-v7", title: "Vol. 7 - Iggy", number: 7, cover: "./covers/p3-v7.jpeg" },
+          { id: "p3-v8", title: "Vol. 8 - D'Arby the Gambler", number: 8, cover: "./covers/p3-v8.jpeg" },
+          { id: "p3-v9", title: "Vol. 9 - Vanilla Ice", number: 9, cover: "./covers/p3-v9.jpeg" },
+          { id: "p3-v10", title: "Vol. 10 - DIO's World", number: 10, cover: "./covers/p3-v10.jpeg" }
         ]
       },
       {
@@ -51,15 +51,15 @@ const collectionsConfig = {
         title: "Part 4: Diamond is Unbreakable (Hardcover)",
         color: "#ec4899",
         volumes: [
-          { id: "p4-v1", title: "Vol. 1 - Josuke Higashikata", number: 1, cover: "./covers/p4-v1.jpg" },
-          { id: "p4-v2", title: "Vol. 2 - Okuyasu Nijimura", number: 2, cover: "./covers/p4-v2.jpg" },
-          { id: "p4-v3", title: "Vol. 3 - Koichi Hirose", number: 3, cover: "./covers/p4-v3.jpg" },
-          { id: "p4-v4", title: "Vol. 4 - Rohan Kishibe", number: 4, cover: "./covers/p4-v4.jpg" },
-          { id: "p4-v5", title: "Vol. 5 - Harvest", number: 5, cover: "./covers/p4-v5.jpg" },
-          { id: "p4-v6", title: "Vol. 6 - Yoshikage Kira", number: 6, cover: "./covers/p4-v6.jpg" },
-          { id: "p4-v7", title: "Vol. 7 - Highway Star", number: 7, cover: "./covers/p4-v7.jpg" },
-          { id: "p4-v8", title: "Vol. 8 - Stray Cat", number: 8, cover: "./covers/p4-v8.jpg" },
-          { id: "p4-v9", title: "Vol. 9 - Bites the Dust", number: 9, cover: "./covers/p4-v9.jpg" }
+          { id: "p4-v1", title: "Vol. 1 - Josuke Higashikata", number: 1, cover: "./covers/p4-v1.jpeg" },
+          { id: "p4-v2", title: "Vol. 2 - Okuyasu Nijimura", number: 2, cover: "./covers/p4-v2.jpeg" },
+          { id: "p4-v3", title: "Vol. 3 - Koichi Hirose", number: 3, cover: "./covers/p4-v3.jpeg" },
+          { id: "p4-v4", title: "Vol. 4 - Rohan Kishibe", number: 4, cover: "./covers/p4-v4.jpeg" },
+          { id: "p4-v5", title: "Vol. 5 - Harvest", number: 5, cover: "./covers/p4-v5.jpeg" },
+          { id: "p4-v6", title: "Vol. 6 - Yoshikage Kira", number: 6, cover: "./covers/p4-v6.jpeg" },
+          { id: "p4-v7", title: "Vol. 7 - Highway Star", number: 7, cover: "./covers/p4-v7.jpeg" },
+          { id: "p4-v8", title: "Vol. 8 - Stray Cat", number: 8, cover: "./covers/p4-v8.jpeg" },
+          { id: "p4-v9", title: "Vol. 9 - Bites the Dust", number: 9, cover: "./covers/p4-v9.jpeg" }
         ]
       },
       {
@@ -67,15 +67,15 @@ const collectionsConfig = {
         title: "Part 5: Golden Wind (Hardcover)",
         color: "#eab308",
         volumes: [
-          { id: "p5-v1", title: "Vol. 1 - Giorno Giovanna", number: 1, cover: "./covers/p5-v1.jpg" },
-          { id: "p5-v2", title: "Vol. 2 - Bruno Bucciarati", number: 2, cover: "./covers/p5-v2.jpg" },
-          { id: "p5-v3", title: "Vol. 3 - Guido Mista", number: 3, cover: "./covers/p5-v3.jpg" },
-          { id: "p5-v4", title: "Vol. 4 - Narancia Ghirga", number: 4, cover: "./covers/p5-v4.jpg" },
-          { id: "p5-v5", title: "Vol. 5 - King Crimson", number: 5, cover: "./covers/p5-v5.jpg" },
-          { id: "p5-v6", title: "Vol. 6 - Risotto Nero", number: 6, cover: "./covers/p5-v6.jpg" },
-          { id: "p5-v7", title: "Vol. 7 - Green Day", number: 7, cover: "./covers/p5-v7.jpg" },
-          { id: "p5-v8", title: "Vol. 8 - Chariot Requiem", number: 8, cover: "./covers/p5-v8.jpg" },
-          { id: "p5-v9", title: "Vol. 9 - Gold Experience Requiem", number: 9, cover: "./covers/p5-v9.jpg" }
+          { id: "p5-v1", title: "Vol. 1 - Giorno Giovanna", number: 1, cover: "./covers/p5-v1.jpeg" },
+          { id: "p5-v2", title: "Vol. 2 - Bruno Bucciarati", number: 2, cover: "./covers/p5-v2.jpeg" },
+          { id: "p5-v3", title: "Vol. 3 - Guido Mista", number: 3, cover: "./covers/p5-v3.jpeg" },
+          { id: "p5-v4", title: "Vol. 4 - Narancia Ghirga", number: 4, cover: "./covers/p5-v4.jpeg" },
+          { id: "p5-v5", title: "Vol. 5 - King Crimson", number: 5, cover: "./covers/p5-v5.jpeg" },
+          { id: "p5-v6", title: "Vol. 6 - Risotto Nero", number: 6, cover: "./covers/p5-v6.jpeg" },
+          { id: "p5-v7", title: "Vol. 7 - Green Day", number: 7, cover: "./covers/p5-v7.jpeg" },
+          { id: "p5-v8", title: "Vol. 8 - Chariot Requiem", number: 8, cover: "./covers/p5-v8.jpeg" },
+          { id: "p5-v9", title: "Vol. 9 - Gold Experience Requiem", number: 9, cover: "./covers/p5-v9.jpeg" }
         ]
       },
       {
@@ -83,15 +83,15 @@ const collectionsConfig = {
         title: "Part 6: Stone Ocean (Hardcover)",
         color: "#06b6d4",
         volumes: [
-          { id: "p6-v1", title: "Vol. 1 - Jolyne Cujoh", number: 1, cover: "./covers/p6-v1.jpg" },
-          { id: "p6-v2", title: "Vol. 2 - Ermes Costello", number: 2, cover: "./covers/p6-v2.jpg" },
-          { id: "p6-v3", title: "Vol. 3 - Foo Fighters", number: 3, cover: "./covers/p6-v3.jpg" },
-          { id: "p6-v4", title: "Vol. 4 - Weather Report", number: 4, cover: "./covers/p6-v4.jpg" },
-          { id: "p6-v5", title: "Vol. 5 - Punishment Ward", number: 5, cover: "./covers/p6-v5.jpg" },
-          { id: "p6-v6", title: "Vol. 6 - New Moon", number: 6, cover: "./covers/p6-v6.jpg" },
-          { id: "p6-v7", title: "Vol. 7 - Heavy Weather", number: 7, cover: "./covers/p6-v7.jpg" },
-          { id: "p6-v8", title: "Vol. 8 - C-Moon", number: 8, cover: "./covers/p6-v8.jpg" },
-          { id: "p6-v9", title: "Vol. 9 - Made in Heaven", number: 9, cover: "./covers/p6-v9.jpg" }
+          { id: "p6-v1", title: "Vol. 1 - Jolyne Cujoh", number: 1, cover: "./covers/p6-v1.jpeg" },
+          { id: "p6-v2", title: "Vol. 2 - Ermes Costello", number: 2, cover: "./covers/p6-v2.jpeg" },
+          { id: "p6-v3", title: "Vol. 3 - Foo Fighters", number: 3, cover: "./covers/p6-v3.jpeg" },
+          { id: "p6-v4", title: "Vol. 4 - Weather Report", number: 4, cover: "./covers/p6-v4.jpeg" },
+          { id: "p6-v5", title: "Vol. 5 - Punishment Ward", number: 5, cover: "./covers/p6-v5.jpeg" },
+          { id: "p6-v6", title: "Vol. 6 - New Moon", number: 6, cover: "./covers/p6-v6.jpeg" },
+          { id: "p6-v7", title: "Vol. 7 - Heavy Weather", number: 7, cover: "./covers/p6-v7.jpeg" },
+          { id: "p6-v8", title: "Vol. 8 - C-Moon", number: 8, cover: "./covers/p6-v8.jpeg" },
+          { id: "p6-v9", title: "Vol. 9 - Made in Heaven", number: 9, cover: "./covers/p6-v9.jpeg" }
         ]
       },
       {
@@ -99,18 +99,18 @@ const collectionsConfig = {
         title: "Part 7: Steel Ball Run (Hardcover)",
         color: "#f97316",
         volumes: [
-          { id: "p7-v1", title: "Vol. 1 - Johnny Joestar", number: 1, cover: "./covers/p7-v1.jpg" },
-          { id: "p7-v2", title: "Vol. 2 - Gyro Zeppeli", number: 2, cover: "./covers/p7-v2.jpg" },
-          { id: "p7-v3", title: "Vol. 3 - Scary Monsters", number: 3, cover: "./covers/p7-v3.jpg" },
-          { id: "p7-v4", title: "Vol. 4 - True Man's World", number: 4, cover: "./covers/p7-v4.jpg" },
-          { id: "p7-v5", title: "Vol. 5 - Catch the Rainbow", number: 5, cover: "./covers/p7-v5.jpg" },
-          { id: "p7-v6", title: "Vol. 6 - Silent Way", number: 6, cover: "./covers/p7-v6.jpg" },
-          { id: "p7-v7", title: "Vol. 7 - Sugar Mountain", number: 7, cover: "./covers/p7-v7.jpg" },
-          { id: "p7-v8", title: "Vol. 8 - Civil War", number: 8, cover: "./covers/p7-v8.jpg" },
-          { id: "p7-v9", title: "Vol. 9 - D4C", number: 9, cover: "./covers/p7-v9.jpg" },
-          { id: "p7-v10", title: "Vol. 10 - Ticket to Ride", number: 10, cover: "./covers/p7-v10.jpg" },
-          { id: "p7-v11", title: "Vol. 11 - Ball Breaker", number: 11, cover: "./covers/p7-v11.jpg" },
-          { id: "p7-v12", title: "Vol. 12 - Break My Heart", number: 12, cover: "./covers/p7-v12.jpg" }
+          { id: "p7-v1", title: "Vol. 1 - Johnny Joestar", number: 1, cover: "./covers/p7-v1.jpeg" },
+          { id: "p7-v2", title: "Vol. 2 - Gyro Zeppeli", number: 2, cover: "./covers/p7-v2.jpeg" },
+          { id: "p7-v3", title: "Vol. 3 - Scary Monsters", number: 3, cover: "./covers/p7-v3.jpeg" },
+          { id: "p7-v4", title: "Vol. 4 - True Man's World", number: 4, cover: "./covers/p7-v4.jpeg" },
+          { id: "p7-v5", title: "Vol. 5 - Catch the Rainbow", number: 5, cover: "./covers/p7-v5.jpeg" },
+          { id: "p7-v6", title: "Vol. 6 - Silent Way", number: 6, cover: "./covers/p7-v6.jpeg" },
+          { id: "p7-v7", title: "Vol. 7 - Sugar Mountain", number: 7, cover: "./covers/p7-v7.jpeg" },
+          { id: "p7-v8", title: "Vol. 8 - Civil War", number: 8, cover: "./covers/p7-v8.jpeg" },
+          { id: "p7-v9", title: "Vol. 9 - D4C", number: 9, cover: "./covers/p7-v9.jpeg" },
+          { id: "p7-v10", title: "Vol. 10 - Ticket to Ride", number: 10, cover: "./covers/p7-v10.jpeg" },
+          { id: "p7-v11", title: "Vol. 11 - Ball Breaker", number: 11, cover: "./covers/p7-v11.jpeg" },
+          { id: "p7-v12", title: "Vol. 12 - Break My Heart", number: 12, cover: "./covers/p7-v12.jpeg" }
         ]
       },
       {
@@ -118,24 +118,24 @@ const collectionsConfig = {
         title: "Spin-offs & Artbooks",
         color: "#a855f7",
         volumes: [
-          { id: "sp-v1", title: "Thus Spoke Kishibe Rohan Vol. 1", number: 1, cover: "./covers/sp-v1.jpg" },
-          { id: "sp-v2", title: "Thus Spoke Kishibe Rohan Vol. 2", number: 2, cover: "./covers/sp-v2.jpg" },
-          { id: "sp-v3", title: "Crazy Diamond's Demonic Heartbreak Vol. 1", number: 3, cover: "./covers/sp-v3.jpg" },
-          { id: "sp-v4", title: "Crazy Diamond's Demonic Heartbreak Vol. 2", number: 4, cover: "./covers/sp-v4.jpg" },
-          { id: "sp-v5", title: "JOJOVELLER (Artbook)", number: 5, cover: "./covers/sp-v5.jpg" },
-          { id: "sp-v6", title: "JoJo A-Go!Go! (Artbook)", number: 6, cover: "./covers/sp-v6.jpg" },
-          { id: "sp-v7", title: "JoJo 6251 (Artbook)", number: 7, cover: "./covers/sp-v7.jpg" }
+          { id: "sp-v1", title: "Thus Spoke Kishibe Rohan Vol. 1", number: 1, cover: "./covers/sp-v1.jpeg" },
+          { id: "sp-v2", title: "Thus Spoke Kishibe Rohan Vol. 2", number: 2, cover: "./covers/sp-v2.jpeg" },
+          { id: "sp-v3", title: "Crazy Diamond's Demonic Heartbreak Vol. 1", number: 3, cover: "./covers/sp-v3.jpeg" },
+          { id: "sp-v4", title: "Crazy Diamond's Demonic Heartbreak Vol. 2", number: 4, cover: "./covers/sp-v4.jpeg" },
+          { id: "sp-v5", title: "JOJOVELLER (Artbook)", number: 5, cover: "./covers/sp-v5.jpeg" },
+          { id: "sp-v6", title: "JoJo A-Go!Go! (Artbook)", number: 6, cover: "./covers/sp-v6.jpeg" },
+          { id: "sp-v7", title: "JoJo 6251 (Artbook)", number: 7, cover: "./covers/sp-v7.jpeg" }
         ]
       }
     ]
   },
 
   vinyl: {
-    name: "Vinyl Collection",
-    navLabel: "Vinyls",
-    footer: "Personal Vinyl Record Archive",
+    name: "CDs & Vinyls",
+    navLabel: "CDs & Vinyls",
+    footer: "Personal CD & Vinyl Record Archive",
     unit: "records",
-    itemPrefix: "LP",
+    itemPrefix: "LP/CD",
     fallbackIcon: "fa-compact-disc",
     svgPath: "M50 8 A42 42 0 1 0 50 92 A42 42 0 1 0 50 8 Z M50 38 A12 12 0 1 1 50 62 A12 12 0 1 1 50 38 Z",
     categories: [
@@ -144,12 +144,14 @@ const collectionsConfig = {
         title: "Travis Scott",
         color: "#b45309",
         volumes: [
-          { id: "vn-ts1", title: "Rodeo", number: 1, cover: "./covers/vinyl/rodeo.jpeg" },
-          { id: "vn-ts2", title: "Birds in the Trap Sing McKnight", number: 2, cover: "./covers/vinyl/birds.jpeg" },
-          { id: "vn-ts3", title: "ASTROWORLD", number: 3, cover: "./covers/vinyl/astroworld.jpeg" },
-          { id: "vn-ts4", title: "JACKBOYS", number: 4, cover: "./covers/vinyl/jackboys.jpeg" },
-          { id: "vn-ts5", title: "UTOPIA", number: 5, cover: "./covers/vinyl/utopia.jpeg" },
-          { id: "vn-ts6", title: "Days Before Rodeo", number: 6, cover: "./covers/vinyl/dbr.jpeg" }
+          { id: "vn-ts0", title: "Owl Pharaoh (Mixtape)", number: 1, cover: "./covers/vinyl/owl-pharaoh.jpeg" },
+          { id: "vn-ts1", title: "Days Before Rodeo (Mixtape)", number: 2, cover: "./covers/vinyl/dbr.jpeg" },
+          { id: "vn-ts2", title: "Rodeo", number: 3, cover: "./covers/vinyl/rodeo.jpeg" },
+          { id: "vn-ts3", title: "Birds in the Trap Sing McKnight", number: 4, cover: "./covers/vinyl/birds.jpeg" },
+          { id: "vn-ts4", title: "Huncho Jack, Jack Huncho (with Quavo)", number: 5, cover: "./covers/vinyl/huncho-jack.jpeg" },
+          { id: "vn-ts5", title: "ASTROWORLD", number: 6, cover: "./covers/vinyl/astroworld.jpeg" },
+          { id: "vn-ts6", title: "JACKBOYS", number: 7, cover: "./covers/vinyl/jackboys.jpeg" },
+          { id: "vn-ts7", title: "UTOPIA", number: 8, cover: "./covers/vinyl/utopia.jpeg" }
         ]
       },
       {
