@@ -9,6 +9,8 @@ const AUTO_FETCH_COLLECTIONS = ['vinyl', 'books', 'jojo', 'games'];
 const coverQueue = [];
 let isProcessingQueue = false;
 let jikanUnavailable = false;
+let googleBooksUnavailable = false;
+const failedAutoCovers = new Set();
 let autoCoverObserver = null;
 
 function escapeHTML(str) {
@@ -253,8 +255,8 @@ function cleanBookQuery(rawTitle) {
     .replace(/\bVolume III\b/gi, 'Volume 3')
     .replace(/\bVolume II\b/gi, 'Volume 2')
     .replace(/\bVolume I\b/gi, 'Volume 1')
-    .replace(/,\s*Vol\.\s*/gi, ' Vol ')
-    .replace(/[:\-–—]/g, ' ')
+    .replace(/,?\s*\bVol\.?\s*/gi, ' Vol ')
+    .replace(/[,:;\-–—]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -267,10 +269,10 @@ function cleanGameQuery(rawTitle) {
     .trim();
 }
 
-async function fetchFromBooksAPIs(bookQuery) {
+async function fetchFromOpenLibrary(query) {
   try {
     const olRes = await fetchWithTimeout(
-      `https://openlibrary.org/search.json?title=${encodeURIComponent(bookQuery)}&limit=3`,
+      `https://openlibrary.org/search.json?title=${encodeURIComponent(query)}&limit=3`,
       5000
     );
     if (olRes.ok) {
@@ -279,23 +281,46 @@ async function fetchFromBooksAPIs(bookQuery) {
       if (match) return `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg`;
     }
   } catch (e) {}
+  return null;
+}
 
-  try {
-    const gbRes = await fetchWithTimeout(
-      `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(bookQuery)}&maxResults=3`,
-      5000
-    );
-    if (gbRes.ok) {
-      const gbData = await gbRes.json();
-      const item = gbData.items && gbData.items.find(it =>
-        it.volumeInfo?.imageLinks?.thumbnail || it.volumeInfo?.imageLinks?.smallThumbnail
+async function fetchFromBooksAPIs(rawTitle) {
+  const fullQuery = cleanBookQuery(rawTitle);
+  const fromFull = await fetchFromOpenLibrary(fullQuery);
+  if (fromFull) return fromFull;
+
+  // Retry Open Library with subtitle after "-" removed (helps long guide titles)
+  const withoutSubtitle = rawTitle.replace(/\s*[-–—]\s*.*$/, '');
+  const shortQuery = cleanBookQuery(withoutSubtitle);
+  if (shortQuery && shortQuery !== fullQuery) {
+    const fromShort = await fetchFromOpenLibrary(shortQuery);
+    if (fromShort) return fromShort;
+  }
+
+  // Google Books fallback (circuit-breaker stops hammering on HTTP 429)
+  if (!googleBooksUnavailable) {
+    try {
+      const gbRes = await fetchWithTimeout(
+        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(fullQuery)}&maxResults=3`,
+        5000
       );
-      if (item) {
-        const thumb = item.volumeInfo.imageLinks.thumbnail || item.volumeInfo.imageLinks.smallThumbnail;
-        return thumb.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
+      if (gbRes.status === 429) {
+        googleBooksUnavailable = true;
+        console.warn('[AutoCover] Google Books rate limited (429) — paused for this session.');
+        return null;
       }
-    }
-  } catch (e) {}
+      if (gbRes.ok) {
+        const gbData = await gbRes.json();
+        const item = gbData.items && gbData.items.find(it =>
+          it.volumeInfo?.imageLinks?.thumbnail || it.volumeInfo?.imageLinks?.smallThumbnail
+        );
+        if (item) {
+          const thumb = item.volumeInfo.imageLinks.thumbnail || item.volumeInfo.imageLinks.smallThumbnail;
+          return thumb.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
+        }
+      }
+    } catch (e) {}
+  }
 
   return null;
 }
@@ -313,7 +338,7 @@ async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
     }
 
     const res = await fetchWithTimeout(
-      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=3`,
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=album&limit=5`,
       6000
     );
     if (res.ok) {
@@ -325,7 +350,7 @@ async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
   }
 
   if (colKey === 'books') {
-    const fromBooks = await fetchFromBooksAPIs(cleanBookQuery(rawTitle));
+    const fromBooks = await fetchFromBooksAPIs(rawTitle);
     if (fromBooks) return fromBooks;
 
     if (/manga/i.test(artistOrPart || '') && !jikanUnavailable) {
@@ -364,21 +389,22 @@ async function fetchCoverFromAPI(colKey, rawTitle, artistOrPart) {
         jikanUnavailable = true;
       }
     }
-    return await fetchFromBooksAPIs(cleanBookQuery(rawTitle));
+    return await fetchFromBooksAPIs(rawTitle);
   }
 
   if (colKey === 'games') {
     const gameQuery = `${cleanGameQuery(rawTitle)} video game`;
     const res = await fetchWithTimeout(
-      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(gameQuery)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&format=json&origin=*`,
+      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(gameQuery)}&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&format=json&origin=*`,
       5000
     );
     if (res.ok) {
       const data = await res.json();
       const pages = data.query?.pages;
       if (pages) {
-        const firstPage = Object.values(pages)[0];
-        if (firstPage?.thumbnail?.source) return firstPage.thumbnail.source;
+        const sortedPages = Object.values(pages).sort((a, b) => (a.index || 999) - (b.index || 999));
+        const pageWithThumb = sortedPages.find(p => p.thumbnail?.source);
+        if (pageWithThumb) return pageWithThumb.thumbnail.source;
       }
     }
     return null;
@@ -408,15 +434,20 @@ function applyCoverUrl(targetElement, url, rawTitle, artistOrPart, itemNumber) {
 
 function queueAutoCover(targetElement, colKey, rawTitle, artistOrPart, itemNumber) {
   if (!targetElement || targetElement.dataset.queued === 'true') return;
-  targetElement.dataset.queued = 'true';
 
   const cacheKey = `autocover_${colKey}_${rawTitle}`;
+  if (failedAutoCovers.has(cacheKey)) return;
+
   const cachedUrl = localStorage.getItem(cacheKey);
   if (cachedUrl) {
+    targetElement.dataset.queued = 'true';
     applyCoverUrl(targetElement, cachedUrl, rawTitle, artistOrPart, itemNumber);
     return;
   }
 
+  if (coverQueue.some(item => item.cacheKey === cacheKey)) return;
+
+  targetElement.dataset.queued = 'true';
   coverQueue.push({ targetElement, colKey, rawTitle, artistOrPart, itemNumber, cacheKey });
   if (!isProcessingQueue) {
     processCoverQueue();
@@ -444,12 +475,14 @@ async function processCoverQueue() {
         try { localStorage.setItem(cacheKey, foundUrl); } catch (e) {}
         applyCoverUrl(targetElement, foundUrl, rawTitle, artistOrPart, itemNumber);
       } else {
+        failedAutoCovers.add(cacheKey);
         console.warn('[AutoCover] Not found:', colKey, rawTitle);
         if (targetElement.isConnected && targetElement.tagName === 'IMG') {
           showFallbackIcon(targetElement, colKey, itemNumber);
         }
       }
     } catch (err) {
+      failedAutoCovers.add(cacheKey);
       console.warn('[AutoCover] Request error:', colKey, rawTitle, err);
       if (targetElement.isConnected && targetElement.tagName === 'IMG') {
         showFallbackIcon(targetElement, colKey, itemNumber);
@@ -518,12 +551,13 @@ function handleImageError(imgElement, itemNumber) {
     return;
   }
 
-  // If a cached auto-cover URL failed, remove bad cache entry
+  // If a cached auto-cover URL failed, remove bad cache entry and skip re-fetching this session
   if (imgElement.dataset.autoFetched === 'true') {
     const cacheKey = `autocover_${colKey}_${rawTitle}`;
     if (localStorage.getItem(cacheKey) === src) {
       localStorage.removeItem(cacheKey);
     }
+    failedAutoCovers.add(cacheKey);
     showFallbackIcon(imgElement, colKey, itemNumber);
     return;
   }
@@ -630,7 +664,10 @@ function ensureModalCoverControls() {
       if (f) volObj = f;
     });
     if (volObj) {
-      localStorage.removeItem(`autocover_${activeCollectionKey}_${volObj.title}`);
+      const cacheKey = `autocover_${activeCollectionKey}_${volObj.title}`;
+      localStorage.removeItem(cacheKey);
+      failedAutoCovers.delete(cacheKey);
+      googleBooksUnavailable = false;
     }
     if (userState[selectedVolumeId]) {
       delete userState[selectedVolumeId].customCover;
@@ -1113,15 +1150,18 @@ function renderApp() {
       const noteInline = trimmedNote ? `<div class="vol-note" title="${escapeHTML(trimmedNote)}">${escapeHTML(trimmedNote)}</div>` : '';
 
       const effectiveCover = customCover || vol.cover;
+      const autoCacheKey = `autocover_${activeCollectionKey}_${vol.title}`;
       let coverContent = '';
 
       if (effectiveCover) {
         const customAttr = customCover ? 'data-custom-cover="true"' : '';
         coverContent = `<img src="${escapeHTML(effectiveCover)}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" ${customAttr} loading="lazy" onerror="handleImageError(this, ${vol.number})">`;
       } else if (AUTO_FETCH_COLLECTIONS.includes(activeCollectionKey)) {
-        const cachedAuto = localStorage.getItem(`autocover_${activeCollectionKey}_${vol.title}`);
+        const cachedAuto = localStorage.getItem(autoCacheKey);
         if (cachedAuto) {
           coverContent = `<img src="${escapeHTML(cachedAuto)}" alt="${escapeHTML(vol.title)}" data-group="${escapeHTML(part.title)}" data-auto-fetched="true" loading="lazy" onerror="handleImageError(this, ${vol.number})">`;
+        } else if (failedAutoCovers.has(autoCacheKey)) {
+          coverContent = `<div class="cover-fallback"><i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i><span>${cfg.itemPrefix || '#'} ${vol.number}</span></div>`;
         } else {
           coverContent = `<div class="cover-fallback" data-auto-title="${escapeHTML(vol.title)}" data-auto-group="${escapeHTML(part.title)}" data-auto-num="${vol.number}"><i class="fa-solid ${cfg.fallbackIcon || 'fa-box-open'}"></i><span>${cfg.itemPrefix || '#'} ${vol.number}</span></div>`;
         }
