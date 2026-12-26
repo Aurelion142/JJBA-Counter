@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JJBA Counter — Collection Tracker</title>
+  <title>Archive Hub — Collection Tracker</title>
   
   <meta name="theme-color" content="#0b0b0e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,33 +22,31 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=7">
 </head>
-<body class="col-jojo">
+<body class="col-home">
 
   <div class="bg-layer"></div>
 
   <div class="app-layout">
     <!-- Left Sidebar -->
     <aside class="sidebar">
-      <div class="sidebar-brand">
+      <div class="sidebar-brand" onclick="switchCollection('home')" style="cursor:pointer;">
         <svg class="brand-icon" id="brand-icon" viewBox="0 0 100 100">
           <path d="M50 0 L63 35 L100 38 L72 63 L80 100 L50 79 L20 100 L28 63 L0 38 L37 35 Z" />
         </svg>
         <div class="brand-text">
-          <span class="brand-title" id="sidebar-title">JJBA Counter</span>
-          <span class="brand-subtitle">Collection Archive</span>
+          <span class="brand-title" id="sidebar-title">Archive Hub</span>
+          <span class="brand-subtitle">Collection Tracker</span>
         </div>
       </div>
 
-      <div class="sidebar-section-label">Collections</div>
-      <nav class="sidebar-nav" id="sidebar-nav">
-        <!-- Rendered dynamically by app.js -->
-      </nav>
+      <div class="sidebar-section-label">Menu</div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
 
       <button class="add-collection-btn" onclick="openNewCollectionModal()">
         <i class="fa-solid fa-plus"></i>
-        <span>Νέα Συλλογή</span>
+        <span>New Collection</span>
       </button>
 
       <div class="sidebar-footer">
@@ -64,65 +62,118 @@
     <!-- Main Content -->
     <main class="main-content">
       <div class="container">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span>Collection Progress</span>
-              <span id="total-count-text">0 / 0</span>
+        <!-- HOME DASHBOARD VIEW -->
+        <div id="home-view" style="display: none;">
+          <div class="home-hero">
+            <h1>Welcome to Your Collection Archive</h1>
+            <p>Track your hardcovers, vinyls, games, books, Funko Pops, and figures in one place — or create your own private collections.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-header">
+                <span>Overall Archive Completion</span>
+                <span id="home-total-text">0 / 0</span>
+              </div>
+              <div class="stat-value">
+                <span id="home-total-percent">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="home-progress-bar"></div>
+              </div>
             </div>
-            <div class="stat-value">
-              <span id="total-percent">0%</span>
+
+            <div class="stat-card">
+              <div class="stat-header"><span>Total Owned Items</span></div>
+              <div class="stat-value" style="color: var(--status-owned);">
+                <span id="home-owned-count">0</span>
+                <span class="stat-sub">items across all shelves</span>
+              </div>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="total-progress-bar"></div>
+
+            <div class="stat-card">
+              <div class="stat-header"><span>Total Wishlist & Missing</span></div>
+              <div class="stat-value">
+                <span id="home-wishlist-count" style="color: var(--status-wish);">0</span>
+                <span class="stat-sub">wishlist /</span>
+                <span id="home-missing-count" style="color: var(--text-secondary);">0</span>
+                <span class="stat-sub">missing</span>
+              </div>
             </div>
           </div>
 
-          <div class="stat-card">
-            <div class="stat-header"><span>In Library</span></div>
-            <div class="stat-value" style="color: var(--status-owned);">
-              <span id="owned-count">0</span>
-              <span class="stat-sub" id="unit-label-owned">volumes</span>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-header"><span>Wishlist, Missing & Skipped</span></div>
-            <div class="stat-value">
-              <span id="wishlist-count" style="color: var(--status-wish);">0</span>
-              <span class="stat-sub">wish /</span>
-              <span id="missing-count" style="color: var(--text-secondary);">0</span>
-              <span class="stat-sub">miss /</span>
-              <span id="skip-count" style="color: var(--text-muted);">0</span>
-              <span class="stat-sub">skip</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="toolbar">
-          <div class="search-wrapper">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="search-input" placeholder="Search collection..." oninput="renderApp()">
-          </div>
-
-          <div class="controls-right">
-            <div class="segmented-filters">
-              <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">All</button>
-              <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">Owned</button>
-              <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">Wishlist</button>
-              <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Missing</button>
-              <button class="filter-tab" data-filter="skip" onclick="setStatusFilter('skip')">Skip</button>
-            </div>
-            <button class="btn accent-btn" onclick="openNewItemModal()" title="Προσθήκη δικού σου αντικειμένου">
-              <i class="fa-solid fa-plus"></i> <span>Προσθήκη</span>
+          <div class="home-section-header">
+            <h2>Your Collections</h2>
+            <button class="btn accent-btn" onclick="openNewCollectionModal()">
+              <i class="fa-solid fa-plus"></i> <span>New Collection</span>
             </button>
           </div>
+
+          <div class="home-collections-grid" id="home-collections-grid"></div>
         </div>
 
-        <div id="parts-container"></div>
+        <!-- SINGLE COLLECTION VIEW -->
+        <div id="collection-view">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-header">
+                <span>Collection Progress</span>
+                <span id="total-count-text">0 / 0</span>
+              </div>
+              <div class="stat-value">
+                <span id="total-percent">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="total-progress-bar"></div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header"><span>In Library</span></div>
+              <div class="stat-value" style="color: var(--status-owned);">
+                <span id="owned-count">0</span>
+                <span class="stat-sub" id="unit-label-owned">volumes</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header"><span>Wishlist, Missing & Skipped</span></div>
+              <div class="stat-value">
+                <span id="wishlist-count" style="color: var(--status-wish);">0</span>
+                <span class="stat-sub">wish /</span>
+                <span id="missing-count" style="color: var(--text-secondary);">0</span>
+                <span class="stat-sub">miss /</span>
+                <span id="skip-count" style="color: var(--text-muted);">0</span>
+                <span class="stat-sub">skip</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrapper">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="search-input" placeholder="Search collection..." oninput="renderApp()">
+            </div>
+
+            <div class="controls-right">
+              <div class="segmented-filters">
+                <button class="filter-tab active" data-filter="all" onclick="setStatusFilter('all')">All</button>
+                <button class="filter-tab" data-filter="owned" onclick="setStatusFilter('owned')">Owned</button>
+                <button class="filter-tab" data-filter="wishlist" onclick="setStatusFilter('wishlist')">Wishlist</button>
+                <button class="filter-tab" data-filter="missing" onclick="setStatusFilter('missing')">Missing</button>
+                <button class="filter-tab" data-filter="skip" onclick="setStatusFilter('skip')">Skip</button>
+              </div>
+              <button class="btn accent-btn" onclick="openNewItemModal()" title="Add custom item">
+                <i class="fa-solid fa-plus"></i> <span>Add Item</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="parts-container"></div>
+        </div>
 
         <footer>
-          <p id="footer-title">JoJo's Bizarre Adventure Hardcover Tracker</p>
+          <p id="footer-title">Personal Collection Archive</p>
           <p style="margin-top: 6px;"><a href="#" onclick="resetDataConfirmation()">Reset all data</a></p>
         </footer>
       </div>
@@ -162,7 +213,7 @@
 
       <div class="modal-actions-row">
         <button class="save-btn" onclick="saveModalData()">Save Changes</button>
-        <button class="delete-item-btn" id="delete-custom-item-btn" onclick="deleteCustomItem()" style="display: none;" title="Διαγραφή αντικειμένου">
+        <button class="delete-item-btn" id="delete-custom-item-btn" onclick="deleteCustomItem()" style="display: none;" title="Delete item">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>
@@ -173,19 +224,19 @@
   <div class="modal-backdrop" id="new-collection-modal">
     <div class="modal-window">
       <div class="modal-top">
-        <div class="modal-title">Νέα Προσωπική Συλλογή</div>
+        <div class="modal-title">New Personal Collection</div>
         <button class="modal-close" onclick="closeNewCollectionModal()">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <span class="field-label">Όνομα Συλλογής</span>
-      <input type="text" class="text-input" id="new-col-name" placeholder="π.χ. Φιγούρες, Βιβλία, Sneakers...">
+      <span class="field-label">Collection Name</span>
+      <input type="text" class="text-input" id="new-col-name" placeholder="e.g. Posters, Sneakers, Cards...">
 
-      <span class="field-label">Μονάδα Μέτρησης (π.χ. items, figures, books)</span>
+      <span class="field-label">Counter Unit (e.g. items, figures, books)</span>
       <input type="text" class="text-input" id="new-col-unit" value="items" placeholder="items">
 
-      <span class="field-label">Εικονίδιο</span>
+      <span class="field-label">Icon</span>
       <div class="icon-picker" id="new-col-icons">
         <button type="button" class="icon-choice active" data-icon="fa-layer-group"><i class="fa-solid fa-layer-group"></i></button>
         <button type="button" class="icon-choice" data-icon="fa-box-open"><i class="fa-solid fa-box-open"></i></button>
@@ -195,7 +246,7 @@
         <button type="button" class="icon-choice" data-icon="fa-star"><i class="fa-solid fa-star"></i></button>
       </div>
 
-      <span class="field-label">Χρώμα</span>
+      <span class="field-label">Accent Color</span>
       <div class="color-picker" id="new-col-colors">
         <button type="button" class="color-choice active" data-color="#10b981" style="background:#10b981;"></button>
         <button type="button" class="color-choice" data-color="#f43f5e" style="background:#f43f5e;"></button>
@@ -205,9 +256,9 @@
         <button type="button" class="color-choice" data-color="#ec4899" style="background:#ec4899;"></button>
       </div>
 
-      <p class="privacy-hint"><i class="fa-solid fa-lock"></i> Αυτή η συλλογή αποθηκεύεται τοπικά στη συσκευή σου και φαίνεται μόνο σε εσένα.</p>
+      <p class="privacy-hint"><i class="fa-solid fa-lock"></i> Saved locally in your browser — visible only to you.</p>
 
-      <button class="save-btn" onclick="createCustomCollection()">Δημιουργία Συλλογής</button>
+      <button class="save-btn" onclick="createCustomCollection()">Create Collection</button>
     </div>
   </div>
 
@@ -215,23 +266,33 @@
   <div class="modal-backdrop" id="new-item-modal">
     <div class="modal-window">
       <div class="modal-top">
-        <div class="modal-title">Προσθήκη Αντικειμένου</div>
+        <div class="modal-title">Add Custom Item</div>
         <button class="modal-close" onclick="closeNewItemModal()">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <span class="field-label">Ενότητα / Κατηγορία</span>
+      <span class="field-label">Category / Section</span>
       <select class="text-input" id="new-item-category" onchange="toggleCustomCatInput(this.value)"></select>
-      <input type="text" class="text-input" id="new-item-custom-cat" placeholder="Όνομα νέας ενότητας (π.χ. My Customs)" style="display:none;">
+      <input type="text" class="text-input" id="new-item-custom-cat" placeholder="New section name (e.g. Special Editions)" style="display:none;">
 
-      <span class="field-label">Τίτλος Αντικειμένου</span>
-      <input type="text" class="text-input" id="new-item-title" placeholder="π.χ. Jotaro Kujo Super Action Statue">
+      <span class="field-label">Item Title</span>
+      <input type="text" class="text-input" id="new-item-title" placeholder="e.g. Jotaro Kujo Super Action Statue">
 
-      <span class="field-label">Link Εικόνας Εξωφύλλου (προαιρετικό)</span>
-      <input type="text" class="text-input" id="new-item-cover" placeholder="https://...">
+      <span class="field-label">Cover Image (Drag & drop, choose file, or paste URL)</span>
+      <div class="cover-input-group">
+        <label class="upload-cover-btn" id="cover-dropzone" for="new-item-file">
+          <img id="cover-preview-thumb" src="" alt="Preview" style="display:none;">
+          <div class="dropzone-content" id="dropzone-content">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span id="upload-file-label">Drag & drop image here or click to browse</span>
+          </div>
+        </label>
+        <input type="file" id="new-item-file" accept="image/*" style="display:none;" onchange="handleCustomCoverFile(this)">
+        <input type="text" class="text-input" id="new-item-cover" placeholder="or paste direct image URL (https://...)" oninput="handleCoverUrlPreview(this.value)">
+      </div>
 
-      <button class="save-btn" onclick="createCustomItem()">Προσθήκη στη Συλλογή</button>
+      <button class="save-btn" onclick="createCustomItem()">Add to Collection</button>
     </div>
   </div>
 
